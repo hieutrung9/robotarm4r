@@ -1,0 +1,25 @@
+{
+  "wp2_validation_summary": {
+    "fd_total_cases": 31,
+    "fd_all_passed": true,
+    "fd_max_Jgeom_err": 2.1673146610723393e-09,
+    "fd_max_Jview_err": 2.2830670687312704e-09,
+    "fd_max_J4d_err": 1.6365788724215236e-09,
+    "ik_total_targets": 26,
+    "ik_reachable_targets": 24,
+    "ik_unreachable_targets": 2,
+    "ik_reachable_converged_count": 24,
+    "ik_unreachable_correctly_rejected": 2,
+    "normal_mean_sigma_min": 0.19808427973738582,
+    "near_sing_mean_sigma_min": 0.004949433824626742,
+    "normal_mean_cond": 5.096369540620947,
+    "near_sing_mean_cond": 10212050137.86957,
+    "normal_mean_dls_4d_iter": 4.0,
+    "near_sing_mean_dls_4d_iter": 91.0,
+    "normal_mean_dls_wt_iter": 3.5294117647058822,
+    "near_sing_mean_dls_wt_iter": 3.5714285714285716,
+    "normal_max_pos_err_m": 9.513991041261673e-07,
+    "near_sing_max_pos_err_m": 7.737080776622264e-07,
+    "max_analytical_cross_check_diff_rad": 2.6103535173438545e-05
+  }
+}

@@ -1,0 +1,29 @@
+# Virtual environment
+.venv/
+.venv-*/
+venv/
+ENV/
+
+# Python cache and bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Testing cache and logs
+.pytest_cache/
+.coverage
+htmlcov/
+*.log
+*.tmp
+
+# Secrets and local environment
+.env
+.env.*
+*.key
+*.pem
+
+# OS generated files
+.DS_Store
+Thumbs.db
+Desktop.ini

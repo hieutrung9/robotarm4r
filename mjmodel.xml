@@ -1,0 +1,106 @@
+<mujoco model="camera_arm_4r">
+  <!-- ══════════════════════════ COMPILER & OPTIONS ══════════════════════════ -->
+  <compiler angle="radian"/>
+
+  <option integrator="RK4"/>
+
+  <size njmax="50" nconmax="100" nkey="6"/>
+
+  <visual>
+    <headlight ambient="0.3 0.3 0.3" diffuse="0.6 0.6 0.6" specular="0.1 0.1 0.1"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+  </visual>
+
+  <default>
+    <joint armature="0.05" damping="2"/>
+    <geom friction="0.8"/>
+    <general ctrllimited="true" input="pos" biastype="affine" gainprm="100" biasprm="0 -100"/>
+  </default>
+
+  <asset>
+    <texture type="2d" colorspace="auto" name="grid_tex" builtin="checker" rgb1="0.9 0.9 0.92" rgb2="0.75 0.78 0.82" width="512" height="512"/>
+    <material name="grid_mat" texture="grid_tex" texrepeat="8 8" reflectance="0.15"/>
+    <material name="dark_slate" rgba="0.18 0.22 0.28 1"/>
+    <material name="royal_blue" rgba="0.15 0.39 0.72 1"/>
+    <material name="teal_cyan" rgba="0.06 0.58 0.53 1"/>
+    <material name="amber_gold" rgba="0.85 0.47 0.02 1"/>
+    <material name="crimson_red" rgba="0.8 0.16 0.16 1"/>
+    <material name="joint_orange" rgba="0.95 0.22 0.06 1"/>
+    <material name="joint_dark" rgba="0.1 0.13 0.17 1"/>
+    <material name="target_green" rgba="0.1 0.85 0.3 0.6"/>
+  </asset>
+
+  <worldbody>
+    <geom name="ground" size="2 2 0.01" type="plane" material="grid_mat"/>
+    <light name="top_light" pos="0 0 3" diffuse="0.8 0.8 0.8" type="directional"/>
+    <light name="fill_light" pos="1 1 2" dir="-0.408248 -0.408248 -0.816497" diffuse="0.4 0.4 0.5" specular="0.1 0.1 0.1"/>
+    <body name="base_link">
+      <geom name="base_plate" size="0.1 0.025" pos="0 0 0.025" type="cylinder" mass="5" material="dark_slate"/>
+      <geom name="base_collar" size="0.075 0.03" pos="0 0 0.055" type="cylinder" mass="0.5" material="joint_orange"/>
+      <body name="link_1_pedestal">
+        <joint name="joint_1_yaw" range="-3.14159 3.14159" armature="0.08" damping="3"/>
+        <geom name="pedestal" size="0.045 0.2" pos="0 0 0.2" type="cylinder" mass="2.5" material="dark_slate"/>
+        <geom name="shoulder_hub" size="0.065 0.035" pos="0 0 0.37" quat="0.707105 0.707108 0 0" type="cylinder" mass="0.3" material="joint_dark"/>
+        <body name="link_2_upper_arm" pos="0 0 0.4">
+          <joint name="joint_2_shoulder_pitch" range="-2.0944 2.0944" armature="0.08" damping="3" axis="0 1 0"/>
+          <geom name="shoulder_joint_visual" size="0.073 0.06" quat="0.707105 0.707108 0 0" type="cylinder" mass="0.3" material="joint_orange"/>
+          <geom name="shoulder_joint_core" size="0.045 0.063" quat="0.707105 0.707108 0 0" type="cylinder" mass="0.1" material="joint_dark"/>
+          <geom name="upper_arm" size="0.035 0.15" pos="0.15 0 0" quat="0.707107 0 -0.707107 0" type="capsule" mass="1.8" material="royal_blue"/>
+          <body name="link_3_forearm" pos="0.3 0 0">
+            <joint name="joint_3_elbow_pitch" range="-2.61799 2.61799" axis="0 1 0"/>
+            <geom name="elbow_joint_visual" size="0.06 0.0525" quat="0.707105 0.707108 0 0" type="cylinder" mass="0.2" material="joint_orange"/>
+            <geom name="elbow_joint_core" size="0.035 0.056" quat="0.707105 0.707108 0 0" type="cylinder" mass="0.1" material="joint_dark"/>
+            <geom name="forearm" size="0.028 0.125" pos="0.125 0 0" quat="0.707107 0 -0.707107 0" type="capsule" mass="1.2" material="teal_cyan"/>
+            <body name="link_4_camera_body" pos="0.25 0 0">
+              <joint name="joint_4_camera_roll" range="-3.14159 3.14159" armature="0.02" damping="0.5" axis="1 0 0"/>
+              <geom name="wrist_joint_visual" size="0.052 0.045" quat="0.707105 0 0.707108 0" type="cylinder" mass="0.1" material="joint_orange"/>
+              <geom name="wrist_joint_core" size="0.028 0.0475" quat="0.707105 0 0.707108 0" type="cylinder" mass="0.05" material="joint_dark"/>
+              <geom name="camera_body" size="0.075 0.03 0.03" pos="0.075 0 0" type="box" mass="0.5" material="amber_gold"/>
+              <body name="camera_optical_frame" pos="0.15 0 0">
+                <geom name="camera_lens" size="0.022 0.01" quat="0.707105 0 0.707108 0" type="cylinder" mass="0.01" material="crimson_red"/>
+                <site name="ee_site" size="0.015" rgba="1 0.2 0.2 0.8"/>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="target_object" pos="0.5 0 0.35" mocap="true">
+      <geom name="target_sphere" size="0.04" contype="0" conaffinity="0" material="target_green"/>
+      <site name="target_site" size="0.015" rgba="0.1 0.85 0.3 1"/>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <general name="torque_j1" joint="joint_1_yaw" ctrlrange="-25 25" input="" biastype="none" gainprm="1" biasprm="0 0"/>
+    <general name="torque_j2" joint="joint_2_shoulder_pitch" ctrlrange="-30 30" input="" biastype="none" gainprm="1" biasprm="0 0"/>
+    <general name="torque_j3" joint="joint_3_elbow_pitch" ctrlrange="-18 18" input="" biastype="none" gainprm="1" biasprm="0 0"/>
+    <general name="torque_j4" joint="joint_4_camera_roll" ctrlrange="-8 8" input="" biastype="none" gainprm="1" biasprm="0 0"/>
+    <general name="pos_j1" joint="joint_1_yaw" ctrlrange="-3.14159 3.14159" gainprm="200" biasprm="0 -200"/>
+    <general name="pos_j2" joint="joint_2_shoulder_pitch" ctrlrange="-2.0944 2.0944" gainprm="250" biasprm="0 -250"/>
+    <general name="pos_j3" joint="joint_3_elbow_pitch" ctrlrange="-2.61799 2.61799" gainprm="150" biasprm="0 -150"/>
+    <general name="pos_j4" joint="joint_4_camera_roll" ctrlrange="-3.14159 3.14159" gainprm="80" biasprm="0 -80"/>
+  </actuator>
+
+  <sensor>
+    <jointpos joint="joint_1_yaw" name="sensor_q1"/>
+    <jointpos joint="joint_2_shoulder_pitch" name="sensor_q2"/>
+    <jointpos joint="joint_3_elbow_pitch" name="sensor_q3"/>
+    <jointpos joint="joint_4_camera_roll" name="sensor_q4"/>
+    <jointvel joint="joint_1_yaw" name="sensor_dq1"/>
+    <jointvel joint="joint_2_shoulder_pitch" name="sensor_dq2"/>
+    <jointvel joint="joint_3_elbow_pitch" name="sensor_dq3"/>
+    <jointvel joint="joint_4_camera_roll" name="sensor_dq4"/>
+    <framepos objtype="site" objname="ee_site" name="ee_pos"/>
+    <framequat objtype="site" objname="ee_site" name="ee_quat"/>
+  </sensor>
+
+  <keyframe>
+    <key name="home"/>
+    <key name="yaw_90" qpos="1.5708 0 0 0" ctrl="0 0 0 0 1.5708 0 0 0"/>
+    <key name="vertical_up" qpos="0 -1.5708 0 0" ctrl="0 0 0 0 0 -1.5708 0 0"/>
+    <key name="l_shape" qpos="0 0 -1.5708 0" ctrl="0 0 0 0 0 0 -1.5708 0"/>
+    <key name="view_top_down" qpos="0 -1.4495 2.056 0" ctrl="0 0 0 0 0 -1.4495 2.056 0"/>
+    <key name="view_low_angle" qpos="0 1.5813 -2.0009 0" ctrl="0 0 0 0 0 1.5813 -2.0009 0"/>
+  </keyframe>
+</mujoco>

@@ -1,0 +1,15 @@
+# Core numerical, scientific, symbolic and visualization dependencies (Required)
+numpy>=1.24.0
+scipy>=1.10.0
+matplotlib>=3.7.0
+sympy>=1.11.0
+pandas>=2.0.0
+tabulate>=0.9.0
+
+# MuJoCo physics simulation (Required for scripts/run_mujoco_sim.py)
+mujoco>=3.0.0
+
+# Optional testing & verification tools (if installed in user environment):
+# pytest>=7.0.0
+# roboticstoolbox-python>=1.1.0
+# pin>=2.6.0

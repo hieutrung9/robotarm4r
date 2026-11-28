@@ -1,0 +1,217 @@
+<?xml version="1.0"?>
+<!--
+  MuJoCo MJCF Model for Topic 8:
+  Anthropomorphic 4R Camera Positioning Arm (Rz - Ry - Ry - Rx)
+
+  Dimensions (consistent with robot_params.py & robot.urdf):
+    d1 = 0.40 m  (Base pedestal height)
+    a2 = 0.30 m  (Upper arm length)
+    a3 = 0.25 m  (Forearm length)
+    a4 = 0.15 m  (Wrist-to-camera offset)
+
+  Joint sequence: Rz (Base Yaw) → Ry (Shoulder Pitch) → Ry (Elbow Pitch) → Rx (Camera Roll)
+-->
+<mujoco model="camera_arm_4r">
+
+  <!-- ══════════════════════════ COMPILER & OPTIONS ══════════════════════════ -->
+  <compiler angle="radian" autolimits="true"/>
+
+  <option timestep="0.002" integrator="RK4" gravity="0 0 -9.81">
+    <flag warmstart="enable"/>
+  </option>
+
+  <size nconmax="100" njmax="50"/>
+
+  <!-- ══════════════════════════ VISUAL SETTINGS ══════════════════════════ -->
+  <visual>
+    <headlight diffuse="0.6 0.6 0.6" ambient="0.3 0.3 0.3" specular="0.1 0.1 0.1"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+    <quality shadowsize="4096"/>
+    <map znear="0.01" zfar="50"/>
+  </visual>
+
+  <!-- ══════════════════════════ ASSETS ══════════════════════════ -->
+  <asset>
+    <texture name="grid_tex" type="2d" builtin="checker" width="512" height="512"
+             rgb1="0.90 0.90 0.92" rgb2="0.75 0.78 0.82"/>
+    <material name="grid_mat" texture="grid_tex" texrepeat="8 8" reflectance="0.15"/>
+    <material name="dark_slate" rgba="0.18 0.22 0.28 1"/>
+    <material name="royal_blue" rgba="0.15 0.39 0.72 1"/>
+    <material name="teal_cyan" rgba="0.06 0.58 0.53 1"/>
+    <material name="amber_gold" rgba="0.85 0.47 0.02 1"/>
+    <material name="crimson_red" rgba="0.80 0.16 0.16 1"/>
+    <material name="joint_orange" rgba="0.95 0.22 0.06 1"/>
+    <material name="joint_dark" rgba="0.10 0.13 0.17 1"/>
+    <material name="target_green" rgba="0.1 0.85 0.3 0.6"/>
+  </asset>
+
+  <!-- ══════════════════════════ DEFAULTS ══════════════════════════ -->
+  <default>
+    <joint damping="2.0" armature="0.05"/>
+    <geom contype="1" conaffinity="1" condim="3" friction="0.8 0.005 0.0001"/>
+    <motor ctrllimited="true"/>
+    <position kp="100"/>
+  </default>
+
+  <!-- ══════════════════════════ WORLD BODY ══════════════════════════ -->
+  <worldbody>
+
+    <!-- Ground plane -->
+    <geom name="ground" type="plane" size="2 2 0.01" material="grid_mat"
+          contype="1" conaffinity="1"/>
+
+    <!-- Ambient lighting -->
+    <light name="top_light" pos="0 0 3" dir="0 0 -1" diffuse="0.8 0.8 0.8"
+           specular="0.3 0.3 0.3" directional="true"/>
+    <light name="fill_light" pos="1 1 2" dir="-0.5 -0.5 -1" diffuse="0.4 0.4 0.5"
+           specular="0.1 0.1 0.1" directional="false"/>
+
+    <!-- ════════════ ROBOT KINEMATIC CHAIN ════════════ -->
+
+    <!-- Base platform (fixed to world) -->
+    <body name="base_link" pos="0 0 0">
+      <geom name="base_plate" type="cylinder" size="0.10 0.025" pos="0 0 0.025"
+            material="dark_slate" mass="5.0"/>
+      <geom name="base_collar" type="cylinder" size="0.075 0.03" pos="0 0 0.055"
+            material="joint_orange" mass="0.5"/>
+
+      <!-- ── Joint 1: Base Yaw (Rz about +Z0) ── -->
+      <body name="link_1_pedestal" pos="0 0 0">
+        <joint name="joint_1_yaw" type="hinge" axis="0 0 1"
+               range="-3.14159 3.14159" damping="3.0" armature="0.08"/>
+        <!-- Pedestal cylinder: height = d1 = 0.40 m -->
+        <geom name="pedestal" type="cylinder" size="0.045 0.20" pos="0 0 0.20"
+              material="dark_slate" mass="2.5"/>
+        <!-- Shoulder joint hub -->
+        <geom name="shoulder_hub" type="cylinder" size="0.065 0.035" pos="0 0 0.37"
+              euler="1.5708 0 0" material="joint_dark" mass="0.3"/>
+
+        <!-- ── Joint 2: Shoulder Pitch (Ry about +Y at home) ── -->
+        <!-- Origin at z = d1 = 0.40 m from base -->
+        <body name="link_2_upper_arm" pos="0 0 0.40">
+          <joint name="joint_2_shoulder_pitch" type="hinge" axis="0 1 0"
+                 range="-2.0944 2.0944" damping="3.0" armature="0.08"/>
+          <!-- Shoulder joint visual (sphere-like) -->
+          <geom name="shoulder_joint_visual" type="cylinder" size="0.073 0.06"
+                euler="1.5708 0 0" material="joint_orange" mass="0.3"/>
+          <geom name="shoulder_joint_core" type="cylinder" size="0.045 0.063"
+                euler="1.5708 0 0" material="joint_dark" mass="0.1"/>
+          <!-- Upper arm link: length = a2 = 0.30 m along +X -->
+          <geom name="upper_arm" type="capsule" fromto="0 0 0  0.30 0 0" size="0.035"
+                material="royal_blue" mass="1.8"/>
+
+          <!-- ── Joint 3: Elbow Pitch (Ry about +Y at home) ── -->
+          <!-- Origin at x = a2 = 0.30 m from shoulder -->
+          <body name="link_3_forearm" pos="0.30 0 0">
+            <joint name="joint_3_elbow_pitch" type="hinge" axis="0 1 0"
+                   range="-2.61799 2.61799" damping="2.0" armature="0.05"/>
+            <!-- Elbow joint visual -->
+            <geom name="elbow_joint_visual" type="cylinder" size="0.060 0.0525"
+                  euler="1.5708 0 0" material="joint_orange" mass="0.2"/>
+            <geom name="elbow_joint_core" type="cylinder" size="0.035 0.056"
+                  euler="1.5708 0 0" material="joint_dark" mass="0.1"/>
+            <!-- Forearm link: length = a3 = 0.25 m along +X -->
+            <geom name="forearm" type="capsule" fromto="0 0 0  0.25 0 0" size="0.028"
+                  material="teal_cyan" mass="1.2"/>
+
+            <!-- ── Joint 4: Camera/Wrist Roll (Rx about +X at home) ── -->
+            <!-- Origin at x = a3 = 0.25 m from elbow -->
+            <body name="link_4_camera_body" pos="0.25 0 0">
+              <joint name="joint_4_camera_roll" type="hinge" axis="1 0 0"
+                     range="-3.14159 3.14159" damping="0.5" armature="0.02"/>
+              <!-- Wrist joint visual -->
+              <geom name="wrist_joint_visual" type="cylinder" size="0.052 0.045"
+                    euler="0 1.5708 0" material="joint_orange" mass="0.1"/>
+              <geom name="wrist_joint_core" type="cylinder" size="0.028 0.0475"
+                    euler="0 1.5708 0" material="joint_dark" mass="0.05"/>
+              <!-- Camera body: box 0.15 x 0.06 x 0.06, centered at x = 0.075 -->
+              <geom name="camera_body" type="box" size="0.075 0.03 0.03" pos="0.075 0 0"
+                    material="amber_gold" mass="0.5"/>
+
+              <!-- Camera Optical Frame (at x = a4 = 0.15 m from wrist) -->
+              <body name="camera_optical_frame" pos="0.15 0 0">
+                <!-- Camera lens indicator -->
+                <geom name="camera_lens" type="cylinder" size="0.022 0.01"
+                      euler="0 1.5708 0" material="crimson_red" mass="0.01"/>
+                <!-- Site for end-effector tracking -->
+                <site name="ee_site" pos="0 0 0" size="0.015"
+                      rgba="1 0.2 0.2 0.8" type="sphere"/>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+
+    <!-- ════════════ TARGET OBJECT (for visualization) ════════════ -->
+    <body name="target_object" pos="0.50 0.0 0.35" mocap="true">
+      <geom name="target_sphere" type="sphere" size="0.04"
+            material="target_green" contype="0" conaffinity="0"/>
+      <site name="target_site" pos="0 0 0" size="0.015"
+            rgba="0.1 0.85 0.3 1" type="sphere"/>
+    </body>
+
+  </worldbody>
+
+  <!-- ══════════════════════════ ACTUATORS ══════════════════════════ -->
+  <actuator>
+    <!-- Torque actuators (for direct torque control) -->
+    <motor name="torque_j1" joint="joint_1_yaw"        ctrlrange="-25 25"  gear="1"/>
+    <motor name="torque_j2" joint="joint_2_shoulder_pitch" ctrlrange="-30 30"  gear="1"/>
+    <motor name="torque_j3" joint="joint_3_elbow_pitch" ctrlrange="-18 18"  gear="1"/>
+    <motor name="torque_j4" joint="joint_4_camera_roll" ctrlrange="-8 8"    gear="1"/>
+
+    <!-- Position actuators (for position control mode) -->
+    <position name="pos_j1" joint="joint_1_yaw"        ctrlrange="-3.14159 3.14159" kp="200"/>
+    <position name="pos_j2" joint="joint_2_shoulder_pitch" ctrlrange="-2.0944 2.0944"  kp="250"/>
+    <position name="pos_j3" joint="joint_3_elbow_pitch" ctrlrange="-2.61799 2.61799" kp="150"/>
+    <position name="pos_j4" joint="joint_4_camera_roll" ctrlrange="-3.14159 3.14159" kp="80"/>
+  </actuator>
+
+  <!-- ══════════════════════════ SENSORS ══════════════════════════ -->
+  <sensor>
+    <!-- Joint position sensors -->
+    <jointpos name="sensor_q1" joint="joint_1_yaw"/>
+    <jointpos name="sensor_q2" joint="joint_2_shoulder_pitch"/>
+    <jointpos name="sensor_q3" joint="joint_3_elbow_pitch"/>
+    <jointpos name="sensor_q4" joint="joint_4_camera_roll"/>
+
+    <!-- Joint velocity sensors -->
+    <jointvel name="sensor_dq1" joint="joint_1_yaw"/>
+    <jointvel name="sensor_dq2" joint="joint_2_shoulder_pitch"/>
+    <jointvel name="sensor_dq3" joint="joint_3_elbow_pitch"/>
+    <jointvel name="sensor_dq4" joint="joint_4_camera_roll"/>
+
+    <!-- End-effector position & orientation -->
+    <framepos  name="ee_pos"  objtype="site" objname="ee_site"/>
+    <framequat name="ee_quat" objtype="site" objname="ee_site"/>
+  </sensor>
+
+  <!-- ══════════════════════════ KEYFRAMES (preset poses) ══════════════════════════ -->
+  <keyframe>
+    <!-- M1: Home (fully extended horizontal) -->
+    <key name="home" qpos="0 0 0 0"
+         ctrl="0 0 0 0  0 0 0 0"/>
+
+    <!-- M2: Base yaw +90 deg -->
+    <key name="yaw_90" qpos="1.5708 0 0 0"
+         ctrl="0 0 0 0  1.5708 0 0 0"/>
+
+    <!-- M3: Vertical up (shoulder pitch = -90 deg) -->
+    <key name="vertical_up" qpos="0 -1.5708 0 0"
+         ctrl="0 0 0 0  0 -1.5708 0 0"/>
+
+    <!-- M4: L-shape (elbow up, q3 = -90 deg) -->
+    <key name="l_shape" qpos="0 0 -1.5708 0"
+         ctrl="0 0 0 0  0 0 -1.5708 0"/>
+
+    <!-- V1: Top-down camera view -->
+    <key name="view_top_down" qpos="0 -1.4495 2.0560 0"
+         ctrl="0 0 0 0  0 -1.4495 2.0560 0"/>
+
+    <!-- V4: Low-angle upward view -->
+    <key name="view_low_angle" qpos="0 1.5813 -2.0009 0"
+         ctrl="0 0 0 0  0 1.5813 -2.0009 0"/>
+  </keyframe>
+
+</mujoco>
