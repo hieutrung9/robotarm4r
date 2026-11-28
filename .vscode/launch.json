@@ -13,7 +13,7 @@
             }
         },
         {
-            "name": "Python: Run WP1 Validation",
+            "name": "Python: Run Validation (WP1 & WP2)",
             "type": "debugpy",
             "request": "launch",
             "program": "${workspaceFolder}/scripts/run_validation.py",
@@ -28,6 +28,17 @@
             "type": "debugpy",
             "request": "launch",
             "program": "${workspaceFolder}/scripts/generate_figures.py",
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}",
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}"
+            }
+        },
+        {
+            "name": "Python: Run MuJoCo Simulation",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/scripts/run_mujoco_sim.py",
             "console": "integratedTerminal",
             "cwd": "${workspaceFolder}",
             "env": {

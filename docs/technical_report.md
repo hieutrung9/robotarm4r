@@ -43,7 +43,7 @@ Dự án xây dựng mô hình toán học, mô phỏng 3D và bộ giải đi�
 4. **Hệ tọa độ vật thể cần quan sát (`Target Object`):**
    - Tâm vật thể đặt tại $P_{\text{obj}} = [0.50, 0.00, 0.35]^T\text{ m}$ trong hệ gốc $\{0\}$, kích thước khối bao $0.12 \times 0.12 \times 0.12\text{ m}$ (khoảng cách từ khớp vai $O_1$ tới tâm vật thể là $0.5025\text{ m}$, nằm gọn trong bán kính vươn tối đa $R_{\max} = a_2 + a_3 + a_4 = 0.70\text{ m}$).
 
-### 2.2. Bảng thông số hình học và giới hạn khớp (Trích xuất từ `results/tables/wp1_robot_specs.csv`)
+### 2.2. Bảng thông số hình học và giới hạn khớp (Trích xuất từ `results/wp1/tables/wp1_robot_specs.csv`)
 
 | Khớp / Khâu | Biến khớp | Trục danh nghĩa | Kích thước liên kết (m) | Giới hạn góc (rad) | Giới hạn góc (độ) | Vận tốc tối đa (rad/s) | Gia tốc tối đa (rad/s²) | Mô-men tối đa (N·m) | Vai trò hình học |
 | :--- | :--- | :--- | ---: | :--- | :--- | ---: | ---: | ---: | :--- |
@@ -72,7 +72,7 @@ Trong quy ước Standard DH, **mọi khớp quay chủ động thứ $i$ đều
 5. **Ma trận đồng bộ khung công cụ chuẩn hóa $T_{4,\text{tool}}$:**
    - Tại khung cuối DH $\{4\}$, trục quang học là $+z_4$. Nhân thêm ma trận xoay hằng số $R_{4,\text{tool}} = \begin{bmatrix} 0 & 0 & -1 \\ 0 & 1 & 0 \\ 1 & 0 & 0 \end{bmatrix}$ ($\det R_{4,\text{tool}} = +1$) đưa khung $\{tool\}$ về trùng khít hướng với hệ gốc $\{0\}$ tại cấu hình chuẩn ($R_{\text{base,tool}}(\mathbf{0}) = I_3$).
 
-### 3.2. Bảng tham số Standard DH (Trích xuất từ `results/tables/wp1_dh_table.csv`)
+### 3.2. Bảng tham số Standard DH (Trích xuất từ `results/wp1/tables/wp1_dh_table.csv`)
 
 | Bước DH | Khâu / Phép biến đổi | Biến khớp | $\theta_i$ (rad) | $d_i$ (m) | $a_i$ (m) | $\alpha_i$ (rad) | $\alpha_i$ (độ) | Khớp chủ động | Giải thích hình học |
 | :--- | :--- | :--- | :--- | ---: | ---: | :--- | :--- | :--- | :--- |
@@ -109,7 +109,7 @@ Trong `src/transforms.py` và `src/kinematics.py`, hướng của camera đượ
    - Với cánh tay 4R có $R = \text{Rot}_z(q_1)\,\text{Rot}_y(q_2 + q_3)\,\text{Rot}_x(q_4)$, khi $\cos(q_2 + q_3) > 0$, ba góc Euler Z–Y–X phản ánh trực tiếp tổng góc vật lý của cánh tay: $\psi = q_1$ (Yaw đế), $\theta = q_2 + q_3$ (tổng Pitch vai + khuỷu), và $\phi = q_4$ (Roll camera)!
 3. **Quaternion đơn vị $\mathbf{q}_{\text{quat}} = [w, x, y, z]^T \in S^3$** ($w^2 + x^2 + y^2 + z^2 = 1, w \ge 0$).
 
-### 5.1. Bảng kết quả khảo sát 3 tư thế đại diện (Trích xuất từ `results/tables/wp1_orientation_analysis.md`)
+### 5.1. Bảng kết quả khảo sát 3 tư thế đại diện (Trích xuất từ `results/wp1/tables/wp1_orientation_analysis.md`)
 
 | Tư thế khảo sát | Góc khớp $q$ (rad) | Vị trí Camera $p$ (m) | Góc Euler Z–Y–X `[Yaw, Pitch, Roll]` (độ) | Quaternion đơn vị `[w, x, y, z]` | Trạng thái Gimbal Lock (Euler ZYX) | Sai số khôi phục $R$ (rad) |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -150,7 +150,7 @@ Mô hình 3D đã được xây dựng đồng thời dưới dạng tệp chu�
 - **Sai số góc quay trắc địa lớn nhất trên $SO(3)$:** `1.516e-16 rad`.
 - **Sai số trực chuẩn lớn nhất $\max \|R^T R - I_3\|_F$:** `7.723e-16`.
 - **Độ lệch định thức lớn nhất $\max |\det(R) - 1|$:** `4.441e-16`.
-- **Toàn bộ dữ liệu chi tiết 25 cấu hình:** Xem trong `results/data/wp1_fk_verification_25cases.csv` và `results/tables/wp1_fk_verification_table.md`.
+- **Toàn bộ dữ liệu chi tiết 25 cấu hình:** Xem trong `results/wp1/data/wp1_fk_verification_25cases.csv` và `results/wp1/tables/wp1_fk_verification_table.md`.
 
 
 ---
@@ -187,7 +187,7 @@ và **Jacobian nhiệm vụ khả thi $4\times 4$** cho vector nhiệm vụ $\ma
 $$J_{4\text{D}}(q) = \frac{\partial \mathbf{y}_{4\text{D}}(q)}{\partial q} = \begin{bmatrix} J_{\text{pos},3\times 3}(q_1, q_2, q_3) & \mathbf{0}_{3\times 1} \\ \mathbf{0}_{1\times 3} & 1 \end{bmatrix} \in \mathbb{R}^{4\times 4}$$
 
 ### 8.2. Kết quả kiểm thử Jacobian bằng Sai phân hữu hạn trung tâm (`verify_jacobian_finite_difference`)
-Đối chiếu đạo hàm giải tích (`J_v`, `J_w`, `J_view`, `J_4d`) với xấp xỉ sai phân hữu hạn trung tâm bậc hai $\frac{f(q+\delta\mathbf{e}_i) - f(q-\delta\mathbf{e}_i)}{2\delta}$ ($\delta = 10^{-7}\text{ rad}$) trên **31 cấu hình** (5 cấu hình thủ công `M1`–`M5` + 6 góc nhìn `V1`–`V6` + 20 cấu hình ngẫu nhiên `R01`–`R20`, lưu tại `results/data/wp2_jacobian_fd_31cases.csv`):
+Đối chiếu đạo hàm giải tích (`J_v`, `J_w`, `J_view`, `J_4d`) với xấp xỉ sai phân hữu hạn trung tâm bậc hai $\frac{f(q+\delta\mathbf{e}_i) - f(q-\delta\mathbf{e}_i)}{2\delta}$ ($\delta = 10^{-7}\text{ rad}$) trên **31 cấu hình** (5 cấu hình thủ công `M1`–`M5` + 6 góc nhìn `V1`–`V6` + 20 cấu hình ngẫu nhiên `R01`–`R20`, lưu tại `results/wp2/data/wp2_jacobian_fd_31cases.csv`):
 - **Trạng thái kiểm thử:** **31/31 cấu hình ĐẠT (100% PASS)**.
 - **Sai số tuyệt đối lớn nhất giữa $J_{\text{geom}}$ (tích có hướng) và công thức lượng giác dạng đóng:** `2.22e-16` (trùng khít tới giới hạn máy).
 - **Sai số lớn nhất so với sai phân hữu hạn trên toàn bộ 31 cấu hình:**
@@ -239,7 +239,7 @@ Do đó, ma trận Jacobian suy giảm hạng ($\sigma_{\min}(J_{4\text{D}}) = 0
 1. **Điểm kỳ dị duỗi thẳng hoặc gập sát khuỷu tay (*Elbow Extension / Fold Singularity*):** $\sin q_3 = 0 \iff q_3 = 0^\circ$ (cánh tay duỗi thẳng hoàn toàn như ở `M1`, đạt biên ngoài mặt cầu làm việc $D = 0.70\text{ m}$) hoặc $q_3 = \pm 180^\circ$ (gập sát vào trong $D = 0.10\text{ m}$, nằm ngoài giới hạn cơ khí $\pm 150^\circ$). Khi $q_3 \to 0$, hai cột $J_{v,2}$ và $J_{v,3}$ trở nên phụ thuộc tuyến tính ($J_{v,2} = \frac{a_2 + L_{34}}{L_{34}} J_{v,3}$), khiến robot **mất hoàn toàn khả năng tạo vận tốc dài dọc theo hướng bán kính vươn từ vai tới camera**.
 2. **Điểm kỳ dị trục đế / vai (*Shoulder / Overhead Axis Singularity*):** $r(q_2, q_3) = a_2\cos q_2 + (a_3 + a_4)\cos(q_2 + q_3) = 0$ (tâm quang học camera nằm thẳng trên trục quay $Z_0$ của đế như ở `M3` hoặc gần trục đế ở `T24`/`S09`). Khi đó cột 1 của $J_v$ triệt tiêu ($J_{v,1} = [-r\sin q_1, r\cos q_1, 0]^T = \mathbf{0}$), khiến khớp quay đế $q_1$ không tạo ra được bất kỳ vận tốc dài nào cho tâm camera! Đặc biệt, tại tư thế vươn thẳng đứng `M3` ($q_2 = -90^\circ, q_3 = 0^\circ$), cả hai điều kiện $\sin q_3 = 0$ và $r = 0$ xảy ra đồng thời (**Kỳ dị kép**), làm hạng của $J_{4\text{D}}$ tụt xuống $\text{rank}(J_{4\text{D}}) = 2$!
 
-### 10.2. Bảng phân tích định lượng SVD tại 12 cấu hình tiêu biểu (Trích xuất từ `results/tables/wp2_singularity_table.md`)
+### 10.2. Bảng phân tích định lượng SVD tại 12 cấu hình tiêu biểu (Trích xuất từ `results/wp2/tables/wp2_singularity_table.md`)
 
 | Mã trường hợp | Mô tả tư thế | $q_3$ (độ) | $|\sin q_3|$ | Bán kính $r$ (m) | Các giá trị kỳ dị $J_{4\text{D}}$ $[\sigma_1, \sigma_2, \sigma_3, \sigma_4]$ | $\sigma_{\min}(J_{4\text{D}})$ | Hạng $\text{rank}(J_{4\text{D}})$ | Số điều kiện $\kappa(J_{4\text{D}})$ | Khả năng điều khiển $w(q)$ | Phân loại động học |
 | :--- | :--- | ---: | ---: | ---: | :--- | ---: | ---: | ---: | ---: | :--- |
@@ -260,7 +260,7 @@ Do đó, ma trận Jacobian suy giảm hạng ($\sigma_{\min}(J_{4\text{D}}) = 0
 
 ## 11. Nhiệm Vụ 2.6 (Kiểm Thử T2) — Đánh Giá IK Trên 26 Mục Tiêu, Độ Nhạy Nghiệm Khởi Tạo & Trả Lời Định Lượng Câu Hỏi Kỹ Thuật Chủ Đề 8
 
-### 11.1. Bảng so sánh tổng hợp giữa Vùng Hoạt Động Bình Thường và Vùng Gần Kỳ Dị (Trích xuất từ `results/tables/wp2_normal_vs_nearsingular_comparison.md`)
+### 11.1. Bảng so sánh tổng hợp giữa Vùng Hoạt Động Bình Thường và Vùng Gần Kỳ Dị (Trích xuất từ `results/wp2/tables/wp2_normal_vs_nearsingular_comparison.md`)
 
 | Chỉ số đánh giá định lượng | Nhóm Bình thường (`Normal Workspace`) | Nhóm Gần kỳ dị (`Near-Singular Poses`) | Tỷ lệ thay đổi / Ý nghĩa kỹ thuật |
 | :--- | :--- | :--- | :--- |
@@ -272,7 +272,7 @@ Do đó, ma trận Jacobian suy giảm hạng ($\sigma_{\min}(J_{4\text{D}}) = 0
 | **Sai số vị trí cuối trung bình $\|\mathbf{p}_{\text{des}} - \mathbf{p}(q_{\text{sol}})\|_2$** | `2.92e-07 m` (max: `9.51e-07 m`) | `1.35e-07 m` (max: `7.74e-07 m`) | Đạt độ chính xác sub-micrometer (`< 1e-6 m`) với DLS kết hợp, nhưng tăng lên `1.04e-5 m` ở $q_3 = 0.05^\circ$ nếu chỉ dùng 4D thuần vị trí. |
 | **Độ nhạy góc khớp $\|\Delta q\|$ cho mỗi `1 mm` dịch chuyển hướng tâm** | `0.28° – 0.51° / mm` (ở $q_3 = 45^\circ..90^\circ$) | `5.52° / mm` ($q_3=4^\circ$) $\to$ `22.06° / mm` ($q_3=1^\circ$) $\to$ `441.1° / mm` ($q_3=0.05^\circ$) | **Tăng gấp 20 đến 1500 lần!** Gần điểm kỳ dị duỗi thẳng, một dịch chuyển `1 mm` dọc hướng tâm làm khớp vai/khuỷu nhảy vọt và làm lệch góc ngắm camera từ `2.05°` tới `164.1°`! |
 
-### 11.2. Bảng khảo sát định lượng khi quét góc khuỷu $q_3$ từ $90^\circ$ về sát điểm kỳ dị $0.05^\circ$ (`results/tables/wp2_singularity_sweep_table.md`)
+### 11.2. Bảng khảo sát định lượng khi quét góc khuỷu $q_3$ từ $90^\circ$ về sát điểm kỳ dị $0.05^\circ$ (`results/wp2/tables/wp2_singularity_sweep_table.md`)
 
 | Góc khuỷu $q_3$ (°) | $\sin q_3$ | $\sigma_{\min}(J_{4\text{D}})$ | Số điều kiện $\kappa(J_{4\text{D}})$ | Khả năng điều khiển $w(q)$ | Biến thiên khớp $\|\Delta q\|$ cho `1 mm` hướng tâm (°) | Lệch hướng nhìn do `1 mm` hướng tâm (°) | Vòng lặp IK (DLS 4D Pos+Roll) | Sai số vị trí DLS 4D (m) | Vòng lặp IK (DLS Kết hợp Hướng nhìn) | Bước nhảy khớp thô cực đại PINV (rad) |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |

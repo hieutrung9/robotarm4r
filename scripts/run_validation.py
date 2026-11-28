@@ -1,20 +1,20 @@
 """
 Execute complete WP1 (Section V) and WP2 (Section VI) verification suites (T1, T2, T3):
-- WP1 outputs:
-  * `results/tables/wp1_robot_specs.csv` & `.md`
-  * `results/tables/wp1_dh_table.csv` & `.md`
-  * `results/data/wp1_fk_verification_25cases.csv` & `results/tables/wp1_fk_verification_table.md`
-  * `results/data/wp1_camera_viewpoints.csv` & `results/tables/wp1_camera_viewpoints.md`
-  * `results/tables/wp1_orientation_analysis.md`
-  * `results/logs/wp1_validation.log` & `.json`
-- WP2 outputs:
-  * `results/data/wp2_jacobian_fd_31cases.csv` & `results/tables/wp2_jacobian_fd_table.md`
-  * `results/data/wp2_singularity_analysis.csv` & `results/tables/wp2_singularity_table.md`
-  * `results/data/wp2_ik_26targets_results.csv` & `results/tables/wp2_ik_26targets_table.md`
-  * `results/data/wp2_ik_initial_guess_sensitivity.csv` & `results/tables/wp2_ik_sensitivity_table.md`
-  * `results/data/wp2_singularity_proximity_sweep.csv` & `results/tables/wp2_singularity_sweep_table.md`
-  * `results/tables/wp2_normal_vs_nearsingular_comparison.md`
-  * `results/logs/wp2_validation.log` & `.json`
+- WP1 outputs (`results/wp1/`):
+  * `results/wp1/tables/wp1_robot_specs.csv` & `.md`
+  * `results/wp1/tables/wp1_dh_table.csv` & `.md`
+  * `results/wp1/data/wp1_fk_verification_25cases.csv` & `results/wp1/tables/wp1_fk_verification_table.md`
+  * `results/wp1/data/wp1_camera_viewpoints.csv` & `results/wp1/tables/wp1_camera_viewpoints.md`
+  * `results/wp1/tables/wp1_orientation_analysis.md`
+  * `results/wp1/logs/wp1_validation.log` & `.json`
+- WP2 outputs (`results/wp2/`):
+  * `results/wp2/data/wp2_jacobian_fd_31cases.csv` & `results/wp2/tables/wp2_jacobian_fd_table.md`
+  * `results/wp2/data/wp2_singularity_analysis.csv` & `results/wp2/tables/wp2_singularity_table.md`
+  * `results/wp2/data/wp2_ik_26targets_results.csv` & `results/wp2/tables/wp2_ik_26targets_table.md`
+  * `results/wp2/data/wp2_ik_initial_guess_sensitivity.csv`
+  * `results/wp2/data/wp2_singularity_proximity_sweep.csv` & `results/wp2/tables/wp2_singularity_sweep_table.md`
+  * `results/wp2/tables/wp2_normal_vs_nearsingular_comparison.md`
+  * `results/wp2/logs/wp2_validation.log` & `.json`
 """
 
 import json
@@ -37,9 +37,10 @@ from src.metrics import (
 
 
 def main():
-    data_dir = ROOT / "results" / "data"
-    tables_dir = ROOT / "results" / "tables"
-    logs_dir = ROOT / "results" / "logs"
+    wp1_dir = ROOT / "results" / "wp1"
+    data_dir = wp1_dir / "data"
+    tables_dir = wp1_dir / "tables"
+    logs_dir = wp1_dir / "logs"
     for d in (data_dir, tables_dir, logs_dir):
         d.mkdir(parents=True, exist_ok=True)
 
@@ -179,6 +180,13 @@ def main():
     # ===================================================================
     # PART 2: WP2 (SECTION VI) VALIDATION & TABLES
     # ===================================================================
+    wp2_dir = ROOT / "results" / "wp2"
+    data_dir = wp2_dir / "data"
+    tables_dir = wp2_dir / "tables"
+    logs_dir = wp2_dir / "logs"
+    for d in (data_dir, tables_dir, logs_dir):
+        d.mkdir(parents=True, exist_ok=True)
+
     suite2 = run_wp2_jacobian_and_ik_validation_suite()
     df_fd = suite2["df_fd"]
     df_sing = suite2["df_sing"]

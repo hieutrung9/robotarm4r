@@ -27,6 +27,6 @@ jobs:
         run: |
           python -m unittest discover -s tests -p "test_*.py" -v
 
-      - name: Run WP1 validation script
+      - name: Run WP1 & WP2 validation script
         run: |
           python scripts/run_validation.py

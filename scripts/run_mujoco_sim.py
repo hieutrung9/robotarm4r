@@ -536,7 +536,7 @@ def run_headless(model: mujoco.MjModel, data: mujoco.MjData,
     print(f"\n  Simulation complete. Logged {n_steps} steps.")
 
     # Save to CSV
-    results_dir = ROOT / "results" / "data"
+    results_dir = ROOT / "results" / "mujoco"
     results_dir.mkdir(parents=True, exist_ok=True)
     csv_path = results_dir / "mujoco_sim_log.csv"
 

@@ -27,3 +27,7 @@ htmlcov/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Temporary MuJoCo exports
+mjmodel.mjb
+mjmodel.xml

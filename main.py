@@ -27,7 +27,7 @@ def main():
     print("==========================================================================")
     run_validation_main()
     generate_figures_main()
-    print("All WP1 & WP2 outputs have been saved to `results/data/`, `results/tables/`, `results/figures/`, and `results/logs/`.")
+    print("All WP1 & WP2 outputs have been saved under `results/wp1/` and `results/wp2/`.")
 
 
 if __name__ == "__main__":
