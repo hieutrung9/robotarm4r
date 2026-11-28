@@ -87,7 +87,7 @@ JOINT_SPECS: Tuple[JointSpec, ...] = (
         name="Joint 2 (Shoulder Pitch)",
         symbol="q2",
         nominal_axis="Ry",
-        role="Nâng/hạ vai (pitch) quanh trục ngang (+Y0 tại q1=0)",
+        role="Nâng/hạ vai (pitch) quanh trục ngang z1 (-Y0 tại q1=0, chiều dương nâng lên)",
         q_min=-2.09439510239,  # -120 deg (-2*pi/3)
         q_max=2.09439510239,   # +120 deg (+2*pi/3)
         dq_max=2.5,
@@ -99,7 +99,7 @@ JOINT_SPECS: Tuple[JointSpec, ...] = (
         name="Joint 3 (Elbow Pitch)",
         symbol="q3",
         nominal_axis="Ry",
-        role="Gập/duỗi khuỷu tay (pitch) song song với khớp vai (+Y0 tại q1=0)",
+        role="Gập/duỗi khuỷu tay (pitch) quanh trục z2 (-Y0 tại q1=0, chiều dương nâng lên)",
         q_min=-2.61799387799,  # -150 deg (-5*pi/6)
         q_max=2.61799387799,   # +150 deg (+5*pi/6)
         dq_max=3.0,
@@ -162,12 +162,12 @@ MANUAL_TEST_CONFIGS: List[Dict] = [
     },
     {
         "id": "M3_Vertical_Up",
-        "name": "Cánh tay vươn thẳng đứng lên trên (Shoulder Pitch q2 = -90 độ)",
-        "q": (0.0, -np.pi / 2.0, 0.0, 0.0),
+        "name": "Cánh tay vươn thẳng đứng lên trên (Shoulder Pitch q2 = +90 độ)",
+        "q": (0.0, np.pi / 2.0, 0.0, 0.0),
         "expected_p": (0.00, 0.00, 1.10),
         "expected_view": (0.00, 0.00, 1.00),
         "description": (
-            "Theo quy ước bàn tay phải quanh trục +Y0 (Rot_y(q2)), góc quay q2 = -pi/2 đưa khâu 2 từ trục +X0 "
+            "Theo quy ước bàn tay phải quanh trục z1 = -Y0 (alpha1 = +90°), góc quay q2 = +pi/2 đưa khâu 2 từ trục +X0 "
             "lên thẳng đứng dọc trục +Z0. Khi q3 = 0, toàn bộ tay vươn thẳng đứng lên trời: "
             "x = 0, y = 0, z = d1 + a2 + a3 + a4 = 0.40 + 0.70 = 1.10 m. "
             "Hướng nhìn camera dọc theo +Z0 = [0, 0, 1]^T (đây cũng là tư thế Gimbal Lock của góc Euler ZYX!)."
@@ -175,12 +175,12 @@ MANUAL_TEST_CONFIGS: List[Dict] = [
     },
     {
         "id": "M4_L_Shape_Elbow_Up",
-        "name": "Tư thế gấp vuông góc chữ L hướng lên (q2 = 0, q3 = -90 độ)",
-        "q": (0.0, 0.0, -np.pi / 2.0, 0.0),
+        "name": "Tư thế gấp vuông góc chữ L hướng lên (q2 = 0, q3 = +90 độ)",
+        "q": (0.0, 0.0, np.pi / 2.0, 0.0),
         "expected_p": (0.30, 0.00, 0.80),
         "expected_view": (0.00, 0.00, 1.00),
         "description": (
-            "Khâu 2 nằm ngang dọc +X0 (dài a2 = 0.30 m). Khớp khuỷu q3 = -pi/2 gập khâu 3 và camera "
+            "Khâu 2 nằm ngang dọc +X0 (dài a2 = 0.30 m). Khớp khuỷu q3 = +pi/2 gập khâu 3 và camera "
             "hướng thẳng đứng lên dọc +Z0 (dài a3 + a4 = 0.40 m). "
             "Tâm camera tại x = a2 = 0.30 m, y = 0, z = d1 + a3 + a4 = 0.80 m. "
             "Hướng nhìn camera dọc theo +Z0 = [0, 0, 1]^T."
@@ -211,7 +211,7 @@ PLANNED_VIEWPOINTS: Tuple[CameraViewpoint, ...] = (
         view_id="V1",
         name="Góc nhìn 1: Nhìn từ trên cao chính diện (Top-Down Central View)",
         description="Camera đặt phía trên vật thể trong mặt phẳng XZ (q1 = 0), nhìn nghiêng xuống đỉnh vật thể.",
-        q_ref=(0.0, -1.4495, 2.0560, 0.0),
+        q_ref=(0.0, 1.4495, -2.0560, 0.0),
         look_at_target=(0.48, 0.00, 0.39),
         standoff_distance=0.14,
         is_near_singular=False,
@@ -220,7 +220,7 @@ PLANNED_VIEWPOINTS: Tuple[CameraViewpoint, ...] = (
         view_id="V2",
         name="Góc nhìn 2: Nhìn chéo bên trái phía trên (Left-Side Oblique View)",
         description="Đế quay sang trái (q1 = +0.1194 rad ~ +6.84 độ), quan sát sườn trái (+Y) của vật thể kèm roll +0.25 rad.",
-        q_ref=(0.1194, -1.3356, 1.9739, 0.25),
+        q_ref=(0.1194, 1.3356, -1.9739, 0.25),
         look_at_target=(0.50, 0.06, 0.37),
         standoff_distance=0.14,
         is_near_singular=False,
@@ -229,7 +229,7 @@ PLANNED_VIEWPOINTS: Tuple[CameraViewpoint, ...] = (
         view_id="V3",
         name="Góc nhìn 3: Nhìn chéo bên phải phía trên (Right-Side Oblique View)",
         description="Đế quay sang phải (q1 = -0.1194 rad ~ -6.84 độ), quan sát sườn phải (-Y) của vật thể kèm roll -0.25 rad.",
-        q_ref=(-0.1194, -1.3356, 1.9739, -0.25),
+        q_ref=(-0.1194, 1.3356, -1.9739, -0.25),
         look_at_target=(0.50, -0.06, 0.37),
         standoff_distance=0.14,
         is_near_singular=False,
@@ -237,8 +237,8 @@ PLANNED_VIEWPOINTS: Tuple[CameraViewpoint, ...] = (
     CameraViewpoint(
         view_id="V4",
         name="Góc nhìn 4: Nhìn góc thấp hướng lên (Low-Angle Upward View - Elbow Down)",
-        description="Vai hạ thấp, khuỷu gập ngược lên (q3 = -2.0009 rad) để nhìn mặt dưới/trước vật thể từ góc thấp hướng lên.",
-        q_ref=(0.0, 1.5813, -2.0009, 0.0),
+        description="Vai hạ thấp, khuỷu gập ngược lên (q3 = +2.0009 rad) để nhìn mặt dưới/trước vật thể từ góc thấp hướng lên.",
+        q_ref=(0.0, -1.5813, 2.0009, 0.0),
         look_at_target=(0.49, 0.00, 0.32),
         standoff_distance=0.14,
         is_near_singular=False,
@@ -247,7 +247,7 @@ PLANNED_VIEWPOINTS: Tuple[CameraViewpoint, ...] = (
         view_id="V5",
         name="Góc nhìn 5: Nhìn góc rộng bên trái kèm xoay Roll 45 độ (Wide Left + Rolled Sensor)",
         description="Góc phương vị rộng hơn (q1 = +0.1853 rad ~ +10.62 độ) kết hợp xoay cảm biến q4 = pi/4 (45 độ).",
-        q_ref=(0.1853, -1.3951, 2.0508, np.pi / 4.0),
+        q_ref=(0.1853, 1.3951, -2.0508, np.pi / 4.0),
         look_at_target=(0.48, 0.09, 0.36),
         standoff_distance=0.15,
         is_near_singular=False,
@@ -255,8 +255,8 @@ PLANNED_VIEWPOINTS: Tuple[CameraViewpoint, ...] = (
     CameraViewpoint(
         view_id="V6",
         name="Góc nhìn 6: Tư thế cánh tay gần duỗi thẳng (Near-Extended / Near-Singular View)",
-        description="Khớp khuỷu gần bằng 0 (q3 = +0.06 rad ~ +3.44 độ), cánh tay vươn gần tối đa tới biên không gian làm việc.",
-        q_ref=(0.0, 0.0600, 0.0600, 0.0),
+        description="Khớp khuỷu gần bằng 0 (q3 = -0.06 rad ~ -3.44 độ), cánh tay vươn gần tối đa tới biên không gian làm việc.",
+        q_ref=(0.0, -0.0600, -0.0600, 0.0),
         look_at_target=(0.75, 0.00, 0.327),
         standoff_distance=0.055,
         is_near_singular=True,

@@ -77,12 +77,12 @@
     </inertial>
   </link>
 
-  <!-- Joint 2: Shoulder Pitch (Nominal Ry about +Y at home, located at z = d1 = 0.40 m) -->
+  <!-- Joint 2: Shoulder Pitch (DH z-axis along -Y at home, located at z = d1 = 0.40 m) -->
   <joint name="joint_2_shoulder_pitch" type="revolute">
     <parent link="link_1_pedestal"/>
     <child link="link_2_upper_arm"/>
     <origin xyz="0 0 0.40" rpy="0 0 0"/>
-    <axis xyz="0 1 0"/>
+    <axis xyz="0 -1 0"/>
     <limit lower="-2.09439510239" upper="2.09439510239" effort="30.0" velocity="2.5"/>
   </joint>
 
@@ -111,12 +111,12 @@
     </inertial>
   </link>
 
-  <!-- Joint 3: Elbow Pitch (Nominal Ry about +Y at home, located at x = a2 = 0.30 m) -->
+  <!-- Joint 3: Elbow Pitch (DH z-axis along -Y at home, located at x = a2 = 0.30 m) -->
   <joint name="joint_3_elbow_pitch" type="revolute">
     <parent link="link_2_upper_arm"/>
     <child link="link_3_forearm"/>
     <origin xyz="0.30 0 0" rpy="0 0 0"/>
-    <axis xyz="0 1 0"/>
+    <axis xyz="0 -1 0"/>
     <limit lower="-2.61799387799" upper="2.61799387799" effort="18.0" velocity="3.0"/>
   </joint>
 

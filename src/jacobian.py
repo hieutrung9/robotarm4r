@@ -45,9 +45,9 @@ def geometric_jacobian(q: np.ndarray, geom: LinkGeometry = GEOMETRY) -> Dict[str
     --------------------------------------------------------------
     - Active joint i rotates about unit axis z_{i-1}(q) passing through joint origin o_{i-1}(q):
         * Joint 1 (q1, Rz): axis z_0 = [0, 0, 1]^T at origin O_0 = [0, 0, 0]^T
-        * Joint 2 (q2, Ry): axis z_1 = [-sin(q1), cos(q1), 0]^T at origin O_1 = [0, 0, d1]^T
-        * Joint 3 (q3, Ry): axis z_2 = [-sin(q1), cos(q1), 0]^T at origin O_2(q1, q2)
-        * Joint 4 (q4, Rx): axis z_3 = u_view(q1, q2, q3) at origin O_3(q1, q2, q3)
+        * Joint 2 (q2, -Ry): axis z_1 = [sin(q1), -cos(q1), 0]^T at origin O_1 = [0, 0, d1]^T
+        * Joint 3 (q3, -Ry): axis z_2 = [sin(q1), -cos(q1), 0]^T at origin O_2(q1, q2)
+        * Joint 4 (q4, Rx): axis z_3 = u_view(q1, q2, q3) at wrist/forearm line through O_3(q1, q2, q3)
     - Linear velocity contribution of joint i at camera center p_cam = O_4:
         J_{v, i}(q) = z_{i-1}(q) x (p_cam(q) - o_{i-1}(q))
       Notice that for Joint 4, (p_cam - O_3) = a4 * z_3 is parallel to z_3, so
@@ -97,7 +97,7 @@ def geometric_jacobian(q: np.ndarray, geom: LinkGeometry = GEOMETRY) -> Dict[str
 def analytical_jacobian_closed_form(q: np.ndarray, geom: LinkGeometry = GEOMETRY) -> Dict[str, np.ndarray]:
     """
     Closed-form trigonometric expressions for J_v(q) and J_w(q) in {0}, derived by direct
-    symbolic differentiation of p(q) and the rotation chain Rz(q1)*Ry(q2)*Ry(q3)*Rx(q4).
+    symbolic differentiation of p(q) and the rotation chain Rz(q1)*Ry(-q2)*Ry(-q3)*Rx(q4).
     Used as an independent cross-check of the cross-product geometric Jacobian.
     """
     q1, q2, q3, _q4 = np.asarray(q, dtype=float).reshape(4)
@@ -115,16 +115,16 @@ def analytical_jacobian_closed_form(q: np.ndarray, geom: LinkGeometry = GEOMETRY
     J_v = np.array([
         [-s1 * r, c1 * dr_dq2, c1 * dr_dq3, 0.0],
         [ c1 * r, s1 * dr_dq2, s1 * dr_dq3, 0.0],
-        [    0.0,          -r,  -L34 * c23, 0.0],
+        [    0.0,           r,   L34 * c23, 0.0],
     ], dtype=float)
 
     J_w = np.array([
-        [0.0, -s1, -s1,  c1 * c23],
-        [0.0,  c1,  c1,  s1 * c23],
-        [1.0, 0.0, 0.0,      -s23],
+        [0.0,  s1,  s1,  c1 * c23],
+        [0.0, -c1, -c1,  s1 * c23],
+        [1.0, 0.0, 0.0,       s23],
     ], dtype=float)
 
-    det_pos_3x3 = float(geom.a2 * L34 * r * np.sin(q3))
+    det_pos_3x3 = float(-geom.a2 * L34 * r * np.sin(q3))
 
     return {
         "J_geom": np.vstack([J_v, J_w]),
@@ -167,7 +167,7 @@ def task_jacobian_4d(q: np.ndarray, geom: LinkGeometry = GEOMETRY) -> np.ndarray
     Structure is block upper-triangular:
         J_4d(q) = [ J_pos_3x3(q1,q2,q3)   0_{3x1} ]
                   [      0_{1x3}            1     ]
-    Therefore det(J_4d(q)) = det(J_pos_3x3(q)) = a2 * (a3 + a4) * r(q2, q3) * sin(q3).
+    Therefore det(J_4d(q)) = det(J_pos_3x3(q)) = -a2 * (a3 + a4) * r(q2, q3) * sin(q3).
     """
     g = geometric_jacobian(q, geom=geom)
     J_4d = np.zeros((4, 4), dtype=float)

@@ -157,6 +157,27 @@ def main():
         df_vp_md.to_markdown(index=False) + NL, encoding="utf-8"
     )
 
+    ori_lines = [
+        "# Phân tích Biểu diễn Hướng Camera (Nhiệm vụ 1.4)",
+        "",
+        "| Tư thế khảo sát | Góc khớp q (rad) | Vị trí Camera p (m) | Góc Euler Z-Y-X [Yaw, Pitch, Roll] (độ) | Quaternion đơn vị [w, x, y, z] | Trạng thái Gimbal Lock (Euler ZYX) | Sai số khôi phục R (rad) |",
+        "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
+    ]
+    for r in ori_cases:
+        q_str = ", ".join(f"{val:.4f}" for val in r["q_rad"])
+        p_str = ", ".join(f"{val:.3f}" for val in r["p_m"])
+        e_deg = r["euler_zyx"]["angles_deg"]
+        e_str = ", ".join(f"{val:.2f}°" for val in e_deg)
+        quat_str = ", ".join(f"{val:.5f}" for val in r["quaternion_wxyz"])
+        gl_str = "**CÓ (Pitch = -90°, cos(Pitch)=0)**" if r["euler_zyx"]["gimbal_lock"] else "**Không (cos(Pitch) > 0)**"
+        err_str = f"`Euler: {r['euler_reconstruction_error_rad']:.2e}, Quat: {r['quat_reconstruction_error_rad']:.2e}`"
+        ori_lines.append(
+            f"| **{r['case_id']}**<br>{r['description']} | `[{q_str}]` | `[{p_str}]` | `[{e_str}]` | `[{quat_str}]` | {gl_str} | {err_str} |"
+        )
+    (tables_dir / "wp1_orientation_analysis.md").write_text(
+        NL.join(ori_lines) + NL, encoding="utf-8"
+    )
+
     sym_res = symbolic_fk_expressions()
     (logs_dir / "wp1_validation.json").write_text(
         json.dumps({"wp1_validation_summary": summary1, "symbolic_position_formulas": [str(e) for e in sym_res["p_sym"]]}, indent=2),
@@ -310,12 +331,12 @@ def main():
             "Chỉ số đánh giá định lượng": "Sai số vị trí cuối trung bình ||p_des - p(q_sol)||_2 (m)",
             "Nhóm Bình thường (Normal Workspace)": f"{df_norm['dls_pos_err_m'].mean():.2e} m (max: {df_norm['dls_pos_err_m'].max():.2e} m)",
             "Nhóm Gần kỳ dị (Near-Singular Poses)": f"{df_nsing['dls_pos_err_m'].mean():.2e} m (max: {df_nsing['dls_pos_err_m'].max():.2e} m)",
-            "Tỷ lệ thay đổi / Ý nghĩa kỹ thuật": "Đạt độ chính xác sub-micrometer (< 1e-6 m) khi dùng DLS kết hợp, nhưng nhảy tới 3.8e-6 m và lệch hướng 0.15° nếu chỉ dùng 4D thuần vị trí ở q3 <= 0.2°",
+            "Tỷ lệ thay đổi / Ý nghĩa kỹ thuật": "Đạt độ chính xác sub-micrometer (< 1e-6 m) khi dùng DLS kết hợp, nhưng tăng tới 1.04e-5 m nếu chỉ dùng 4D thuần vị trí ở q3 = 0.05°",
         },
         {
             "Chỉ số đánh giá định lượng": "Độ nhạy góc khớp ||dq|| cho mỗi 1 mm dịch chuyển hướng tâm",
-            "Nhóm Bình thường (Normal Workspace)": "0.18° – 0.35° / mm (tại q3 = 45°..90°)",
-            "Nhóm Gần kỳ dị (Near-Singular Poses)": "3.15° / mm (tại V6, q3=3.44°) -> 441.5° / mm (tại q3=0.05°)",
+            "Nhóm Bình thường (Normal Workspace)": "0.28° – 0.51° / mm (tại q3 = 45°..90°)",
+            "Nhóm Gần kỳ dị (Near-Singular Poses)": "5.52° / mm (tại q3=4°) -> 441.1° / mm (tại q3=0.05°)",
             "Tỷ lệ thay đổi / Ý nghĩa kỹ thuật": "Gần điểm kỳ dị duỗi thẳng, một dịch chuyển nhỏ hướng tâm đòi hỏi biến thiên góc khớp lớn gấp hàng chục đến hàng trăm lần, làm lệch mạnh góc ngắm camera!",
         },
     ])

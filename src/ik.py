@@ -97,7 +97,7 @@ def solve_ik_analytical_3dof_pos_and_roll(
            - Front reach (r >= 0): q1_front = atan2(y_d, x_d), r_signed = +sqrt(x_d^2 + y_d^2)
            - Back/overhead reach (r < 0): q1_back = wrap_to_pi(q1_front + pi), r_signed = -sqrt(x_d^2 + y_d^2)
       2. In the vertical plane defined by q1, let:
-           w = d1 - z_d = a2 * sin(q2) + L34 * sin(q2 + q3)
+           w = z_d - d1 = a2 * sin(q2) + L34 * sin(q2 + q3)
          Squaring and adding r_signed^2 + w^2 yields the law of cosines at the elbow joint q3:
            D^2 = r_signed^2 + w^2 = a2^2 + L34^2 + 2 * a2 * L34 * cos(q3)
          Hence:
@@ -111,7 +111,7 @@ def solve_ik_analytical_3dof_pos_and_roll(
     """
     x_d, y_d, z_d = np.asarray(p_des, dtype=float).reshape(3)
     L34 = geom.a3 + geom.a4
-    w = geom.d1 - z_d
+    w = z_d - geom.d1
     r_mag = float(np.hypot(x_d, y_d))
     dist_from_shoulder = float(np.hypot(r_mag, w))
 
@@ -216,7 +216,7 @@ def construct_exact_camera_target_from_object_point(
     dx, dy, dz = pt[0], pt[1], pt[2] - geom.d1
     q1 = float(np.arctan2(dy, dx))
     r_horiz = float(np.hypot(dx, dy))
-    w = -dz
+    w = dz
     L34 = geom.a3 + geom.a4
     L_eff = L34 + float(standoff_distance)
 
@@ -529,12 +529,12 @@ def generate_wp2_ik_target_suite(geom: LinkGeometry = GEOMETRY) -> List[CameraTa
     - T01 .. T06: The 6 Planned Multi-View Camera Viewpoints around the 3D object (V1..V6, where T06=V6 is near-extended).
     - T07 .. T18: 12 Reachable Normal-Workspace Targets distributed across the upper/lower/left/right hemisphere.
     - T19 .. T24: 6 Reachable Near-Singular Targets:
-        * T19: Near-Extended Elbow (q3 = +4.0 deg)
-        * T20: Near-Extended Elbow (q3 = +2.0 deg)
-        * T21: Near-Extended Elbow (q3 = +1.0 deg)
-        * T22: Near-Extended Negative Elbow (q3 = -2.5 deg)
-        * T23: Very Near-Extended Elbow (q3 = +0.4 deg)
-        * T24: Near Shoulder-Axis / Overhead Singularity (r_horiz = 0.035 m near Z0 axis)
+        * T19: Near-Extended Elbow (q3 = -4.0 deg)
+        * T20: Near-Extended Elbow (q3 = -2.0 deg)
+        * T21: Near-Extended Elbow (q3 = -1.0 deg)
+        * T22: Near-Extended Positive Elbow (q3 = +2.5 deg)
+        * T23: Very Near-Extended Elbow (q3 = -0.4 deg)
+        * T24: Near Shoulder-Axis / Overhead Singularity (r_horiz = 0.036 m near Z0 axis)
     - U01 .. U02: 2 Unreachable Targets outside the workspace (to verify active non-convergence detection):
         * U01: Exterior target at [0.85, 0.00, 0.40] m (distance from shoulder = 0.85 m > R_max = 0.70 m)
         * U02: Interior cavity target at [0.03, 0.00, 0.40] m (distance from shoulder = 0.03 m < R_min = 0.10 m)
@@ -565,18 +565,18 @@ def generate_wp2_ik_target_suite(geom: LinkGeometry = GEOMETRY) -> List[CameraTa
 
     # 2. T07..T18: 12 Reachable Normal-Workspace Targets around the object & workspace
     normal_specs = [
-        ("T07_Normal_FrontHigh",  "Góc nhìn cao phía trước (q3 = +95°)",            ( 0.00, -1.10,  1.6581,  0.10), 0.14),
-        ("T08_Normal_LeftHigh",   "Góc nhìn cao bên trái (q1 = +25°, q3 = +100°)",  ( 0.4363, -1.15, 1.7453, 0.30), 0.14),
-        ("T09_Normal_RightHigh",  "Góc nhìn cao bên phải (q1 = -25°, q3 = +100°)", (-0.4363, -1.15, 1.7453, -0.30), 0.14),
-        ("T10_Normal_LeftMid",    "Góc nhìn ngang bên trái (q1 = +40°, q3 = +85°)", ( 0.6981, -0.75, 1.4835, 0.50), 0.15),
-        ("T11_Normal_RightMid",   "Góc nhìn ngang bên phải (q1 = -40°, q3 = +85°)", (-0.6981, -0.75, 1.4835, -0.50), 0.15),
-        ("T12_Normal_ElbowUp_C",  "Góc nhìn thấp chính diện (Elbow-Up, q3 = -95°)", ( 0.00,  1.25, -1.6581,  0.00), 0.14),
-        ("T13_Normal_ElbowUp_L",  "Góc nhìn thấp bên trái (Elbow-Up, q3 = -100°)",  ( 0.35,  1.30, -1.7453, -0.40), 0.14),
-        ("T14_Normal_ElbowUp_R",  "Góc nhìn thấp bên phải (Elbow-Up, q3 = -100°)",  (-0.35,  1.30, -1.7453,  0.40), 0.14),
-        ("T15_Normal_WideYaw_L",  "Góc nhìn phương vị rộng +65° (q3 = +75°)",       ( 1.1345, -0.60, 1.3090,  0.80), 0.16),
-        ("T16_Normal_WideYaw_R",  "Góc nhìn phương vị rộng -65° (q3 = +75°)",       (-1.1345, -0.60, 1.3090, -0.80), 0.16),
-        ("T17_Normal_CompactFold","Tư thế gập sâu quan sát gần (q3 = +128°)",       ( 0.20, -1.55,  2.2340,  0.60), 0.12),
-        ("T18_Normal_MidOblique", "Tư thế trung gian chuẩn (q3 = +60°)",            (-0.25, -0.50,  1.0472, -0.20), 0.15),
+        ("T07_Normal_FrontHigh",  "Góc nhìn cao phía trước (q3 = -95°)",            ( 0.00,  1.10, -1.6581,  0.10), 0.14),
+        ("T08_Normal_LeftHigh",   "Góc nhìn cao bên trái (q1 = +25°, q3 = -100°)",  ( 0.4363,  1.15, -1.7453, 0.30), 0.14),
+        ("T09_Normal_RightHigh",  "Góc nhìn cao bên phải (q1 = -25°, q3 = -100°)", (-0.4363,  1.15, -1.7453, -0.30), 0.14),
+        ("T10_Normal_LeftMid",    "Góc nhìn ngang bên trái (q1 = +40°, q3 = -85°)", ( 0.6981,  0.75, -1.4835, 0.50), 0.15),
+        ("T11_Normal_RightMid",   "Góc nhìn ngang bên phải (q1 = -40°, q3 = -85°)", (-0.6981,  0.75, -1.4835, -0.50), 0.15),
+        ("T12_Normal_ElbowUp_C",  "Góc nhìn thấp chính diện (Elbow-Down, q3 = +95°)", ( 0.00, -1.25,  1.6581,  0.00), 0.14),
+        ("T13_Normal_ElbowUp_L",  "Góc nhìn thấp bên trái (Elbow-Down, q3 = +100°)",  ( 0.35, -1.30,  1.7453, -0.40), 0.14),
+        ("T14_Normal_ElbowUp_R",  "Góc nhìn thấp bên phải (Elbow-Down, q3 = +100°)",  (-0.35, -1.30,  1.7453,  0.40), 0.14),
+        ("T15_Normal_WideYaw_L",  "Góc nhìn phương vị rộng +65° (q3 = -75°)",       ( 1.1345,  0.60, -1.3090,  0.80), 0.16),
+        ("T16_Normal_WideYaw_R",  "Góc nhìn phương vị rộng -65° (q3 = -75°)",       (-1.1345,  0.60, -1.3090, -0.80), 0.16),
+        ("T17_Normal_CompactFold","Tư thế gập sâu quan sát gần (q3 = -128°)",       ( 0.20,  1.55, -2.2340,  0.60), 0.12),
+        ("T18_Normal_MidOblique", "Tư thế trung gian chuẩn (q3 = -60°)",            (-0.25,  0.50, -1.0472, -0.20), 0.15),
     ]
     for tid, tname, q_tuple, d_standoff in normal_specs:
         q_ref = np.array(q_tuple, dtype=float)
@@ -599,12 +599,12 @@ def generate_wp2_ik_target_suite(geom: LinkGeometry = GEOMETRY) -> List[CameraTa
 
     # 3. T19..T24: 6 Near-Singular Targets (5 Near-Extended Elbow + 1 Near-Overhead Axis)
     near_singular_specs = [
-        ("T19_NearSing_Ext_4deg",   "Cánh tay gần duỗi thẳng (q3 = +4.0°)",        ( 0.18, -0.15,  np.radians(4.0),  0.20), 0.08),
-        ("T20_NearSing_Ext_2deg",   "Cánh tay gần duỗi thẳng (q3 = +2.0°)",        (-0.22,  0.10,  np.radians(2.0), -0.30), 0.08),
-        ("T21_NearSing_Ext_1deg",   "Cánh tay rất gần duỗi thẳng (q3 = +1.0°)",    ( 0.10, -0.08,  np.radians(1.0),  0.15), 0.08),
-        ("T22_NearSing_Ext_Neg2.5", "Cánh tay gần duỗi thẳng âm (q3 = -2.5°)",     (-0.15, -0.12, -np.radians(2.5),  0.40), 0.08),
-        ("T23_NearSing_Ext_0.4deg", "Cánh tay sát biên kỳ dị duỗi (q3 = +0.4°)",   ( 0.05,  0.04,  np.radians(0.4),  0.00), 0.06),
-        ("T24_NearSing_Overhead",   "Cánh tay gần trục kỳ dị vai Z0 (r = 0.036 m)", ( 0.30, -1.52,  0.0000,           0.25), 0.10),
+        ("T19_NearSing_Ext_4deg",   "Cánh tay gần duỗi thẳng (q3 = -4.0°)",        ( 0.18,  0.15, -np.radians(4.0),  0.20), 0.08),
+        ("T20_NearSing_Ext_2deg",   "Cánh tay gần duỗi thẳng (q3 = -2.0°)",        (-0.22, -0.10, -np.radians(2.0), -0.30), 0.08),
+        ("T21_NearSing_Ext_1deg",   "Cánh tay rất gần duỗi thẳng (q3 = -1.0°)",    ( 0.10,  0.08, -np.radians(1.0),  0.15), 0.08),
+        ("T22_NearSing_Ext_Neg2.5", "Cánh tay gần duỗi thẳng dương (q3 = +2.5°)",  (-0.15,  0.12,  np.radians(2.5),  0.40), 0.08),
+        ("T23_NearSing_Ext_0.4deg", "Cánh tay sát biên kỳ dị duỗi (q3 = -0.4°)",   ( 0.05, -0.04, -np.radians(0.4),  0.00), 0.06),
+        ("T24_NearSing_Overhead",   "Cánh tay gần trục kỳ dị vai Z0 (r = 0.036 m)", ( 0.30,  1.52,  0.0000,           0.25), 0.10),
     ]
     for tid, tname, q_tuple, d_standoff in near_singular_specs:
         q_ref = np.array(q_tuple, dtype=float)

@@ -29,9 +29,9 @@ Vì đề bài chỉ quy định cấu trúc động học và chiều dài 4 kh
 ### 2.1. Quy ước tư thế chuẩn (Home Configuration `q = [0, 0, 0, 0]^T`)
 - **Giả định:** Tại cấu hình chuẩn $q = [0, 0, 0, 0]^T$, cánh tay duỗi thẳng nằm ngang dọc theo chiều dương trục $+X_0$ của hệ tọa độ gốc $\{0\}$ ở độ cao $z = d_1 = 0.40\text{ m}$.
 - **Cơ sở kỹ thuật:** Giúp đối chiếu trực tiếp các trục quay danh nghĩa `Rz – Ry – Ry – Rx` với các trục tọa độ của hệ gốc $\{0\}$ ($X_0$ hướng ra phía trước, $Y_0$ hướng sang trái, $Z_0$ hướng thẳng đứng lên trên theo quy tắc bàn tay phải). Khi đó tại $q = 0$:
-  - Khớp 1 quay quanh $+Z_0$ (`Rz`).
-  - Khớp 2 và Khớp 3 quay quanh $+Y_0$ (`Ry`).
-  - Khớp 4 quay quanh $+X_0$ (`Rx`).
+  - Khớp 1 quay quanh $z_0 = +Z_0$ (`Rz`).
+  - Khớp 2 và Khớp 3 quay quanh $z_1 = z_2 = -Y_0$ (ứng với $\alpha_1 = +90^\circ$ trong bảng Standard DH, chiều dương $q_2, q_3$ nâng cánh tay lên theo $+Z_0$).
+  - Khớp 4 quay quanh $z_3 = +X_0$ (`Rx`).
   - Tâm quang học camera nằm tại $p(0) = [0.70, 0.00, 0.40]^T\text{ m}$, hướng nhìn camera (trục quang học $+x_{\text{tool}}$) trùng với $+X_0 = [1, 0, 0]^T$, và ma trận quay $R_{\text{base,tool}}(0) = I_3$.
 
 ### 2.2. Giới hạn góc khớp, vận tốc, gia tốc và mô-men truyền động
@@ -48,9 +48,9 @@ Vì đề bài chỉ quy định cấu trúc động học và chiều dài 4 kh
 
 ### 2.4. Khung tọa độ Camera / Tool (`{tool}` và `{4}`)
 - **Giả định:**
-  - Trong bảng **Standard DH**, trục khớp thứ 4 là $z_3$ hướng dọc theo trục dọc của cẳng tay và thân camera. Do đó ở khung cuối DH $\{4\}$, trục $z_4$ trùng với trục quang học (hướng nhìn) của camera.
-  - Để thuận tiện trực quan hóa và đồng nhất với chuỗi quay danh nghĩa `Rz(q1) Ry(q2) Ry(q3) Rx(q4)`, dự án định nghĩa thêm khung công cụ chuẩn hóa `{tool}` tại cùng tâm quang học $O_{\text{cam}}$ thông qua phép đổi hệ trục cố định $R_{4,\text{tool}}$, sao cho tại cấu hình chuẩn $q = 0$:
+  - Trong bảng **Standard DH** 4 hàng, trục khớp thứ 4 là $z_3$ hướng dọc theo trục dọc của cẳng tay và thân camera (với $O_2 \equiv O_3$ và $d_4 = a_3 + a_4 = 0.40\text{ m}$). Do đó ở khung cuối DH $\{4\}$, trục $z_4$ trùng với trục quang học (hướng nhìn) của camera.
+  - Để thuận tiện trực quan hóa và đồng nhất khung tọa độ công cụ chuẩn hóa $\{tool\}$ tại cùng tâm quang học $O_{\text{cam}}$, dự án định nghĩa phép đổi hệ trục cố định $R_{4,\text{tool}}$, sao cho tại cấu hình chuẩn $q = 0$:
     - $+x_{\text{tool}} = +z_4$: Trục quang học (hướng nhìn thẳng của camera, dọc theo $+X_0$ khi $q=0$).
-    - $+y_{\text{tool}} = +y_4$: Trục ngang sang trái của cảm biến ảnh (dọc theo $+Y_0$ khi $q=0$).
-    - $+z_{\text{tool}} = -x_4$: Trục hướng lên trên của cảm biến ảnh (*camera up vector*, dọc theo $+Z_0$ khi $q=0$).
-- **Cơ sở kỹ thuật:** Cách định nghĩa này bảo đảm cả hai tính chất: (1) Mọi bước trong bảng DH đều tuân thủ nghiêm ngặt công thức Standard DH mà không ép sai tham số, và (2) Phép biến đổi tổng cộng $T_{\text{base,tool}}(q)$ đồng nhất tuyệt đối với tích chuỗi quay danh nghĩa $T_{\text{nominal}}(q) = \text{Trans}_z(d_1)\text{Rot}_z(q_1)\text{Rot}_y(q_2)\text{Trans}_x(a_2)\text{Rot}_y(q_3)\text{Trans}_x(a_3)\text{Rot}_x(q_4)\text{Trans}_x(a_4)$.
+    - $+y_{\text{tool}} = -y_4$: Trục ngang sang trái của cảm biến ảnh (dọc theo $+Y_0$ khi $q=0$).
+    - $+z_{\text{tool}} = +x_4$: Trục hướng lên trên của cảm biến ảnh (*camera up vector*, dọc theo $+Z_0$ khi $q=0$).
+- **Cơ sở kỹ thuật:** Cách định nghĩa này bảo đảm cả hai tính chất: (1) Bảng DH chỉ gồm đúng 4 hàng tuân thủ nghiêm ngặt công thức Standard DH ($\theta_1=q_1, \alpha_1=+90^\circ$; $\theta_2=q_2, a_2=0.30$; $\theta_3=q_3+90^\circ, \alpha_3=+90^\circ$; $\theta_4=q_4, d_4=0.40$), và (2) Phép biến đổi tổng cộng $T_{\text{base,tool}}(q)$ đồng nhất tuyệt đối với tích chuỗi quay $T_{\text{nominal}}(q) = \text{Trans}_z(d_1)\text{Rot}_z(q_1)\text{Rot}_y(-q_2)\text{Trans}_x(a_2)\text{Rot}_y(-q_3)\text{Trans}_x(a_3+a_4)\text{Rot}_x(q_4)$.

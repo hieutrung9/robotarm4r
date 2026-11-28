@@ -1,5 +1,5 @@
 Khớp / Khâu,Biến khớp,Trục danh nghĩa,Kích thước liên kết (m),Giới hạn góc (rad),Giới hạn góc (độ),Vận tốc tối đa (rad/s),Gia tốc tối đa (rad/s²),Mô-men tối đa (N·m),Vai trò hình học
 Joint 1 (Base Yaw) / L1 (d1),q1,Rz,0.40,"[-3.1416, +3.1416]","[-180.0°, +180.0°]",2.50,8.00,25.0,Quay đế phương vị (yaw) quanh trục thẳng đứng z0 (+Z0)
-Joint 2 (Shoulder Pitch) / L2 (a2),q2,Ry,0.30,"[-2.0944, +2.0944]","[-120.0°, +120.0°]",2.50,8.00,30.0,Nâng/hạ vai (pitch) quanh trục ngang (+Y0 tại q1=0)
-Joint 3 (Elbow Pitch) / L3 (a3),q3,Ry,0.25,"[-2.6180, +2.6180]","[-150.0°, +150.0°]",3.00,10.00,18.0,Gập/duỗi khuỷu tay (pitch) song song với khớp vai (+Y0 tại q1=0)
+Joint 2 (Shoulder Pitch) / L2 (a2),q2,Ry,0.30,"[-2.0944, +2.0944]","[-120.0°, +120.0°]",2.50,8.00,30.0,"Nâng/hạ vai (pitch) quanh trục ngang z1 (-Y0 tại q1=0, chiều dương nâng lên)"
+Joint 3 (Elbow Pitch) / L3 (a3),q3,Ry,0.25,"[-2.6180, +2.6180]","[-150.0°, +150.0°]",3.00,10.00,18.0,"Gập/duỗi khuỷu tay (pitch) quanh trục z2 (-Y0 tại q1=0, chiều dương nâng lên)"
 Joint 4 (Camera/Wrist Roll) / L4 (a4),q4,Rx,0.15,"[-3.1416, +3.1416]","[-180.0°, +180.0°]",4.00,15.00,8.0,Xoay lăn camera (roll) quanh trục dọc khâu cuối (trục quang học +X0 tại q=0)

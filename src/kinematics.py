@@ -30,46 +30,18 @@ from src.transforms import (
 
 def get_dh_table(q: np.ndarray, geom: LinkGeometry = GEOMETRY) -> List[Dict[str, object]]:
     """
-    Return the explicit Standard Denavit-Hartenberg (DH) table for joint vector q = [q1, q2, q3, q4]^T.
+    Return the explicit 4-row Standard Denavit-Hartenberg (DH) table for joint vector q = [q1, q2, q3, q4]^T:
+      - Link 1: theta_1 = q1,        d_1 = d1 (0.40 m),       a_1 = 0,          alpha_1 = +pi/2 (+90 deg)
+      - Link 2: theta_2 = q2,        d_2 = 0,                 a_2 = a2 (0.30 m),alpha_2 = 0
+      - Link 3: theta_3 = q3 + pi/2, d_3 = 0,                 a_3 = 0,          alpha_3 = +pi/2 (+90 deg)
+      - Link 4: theta_4 = q4,        d_4 = a3 + a4 (0.40 m),  a_4 = 0,          alpha_4 = 0
 
-    Mathematical Proof of Exact Identity with Nominal Architecture (Rz - Ry - Ry - Rx):
-    -----------------------------------------------------------------------------------
-    In Standard DH, each step i transforms from frame {i-1} to {i} via:
-        T_{i-1, i} = Rot_z(theta_i) * Trans_z(d_i) * Trans_x(a_i) * Rot_x(alpha_i)
-
-    At the Home Configuration q = [0, 0, 0, 0]^T:
-    - Frame {0} (Base): Origin O0 = (0, 0, 0), axes X0 = [1,0,0]^T, Y0 = [0,1,0]^T, Z0 = [0,0,1]^T.
-      * Joint 1 rotates about z0 = [0, 0, 1]^T -> Nominal Rz!
-    - Row 1 (Link 1: Base {0} -> Shoulder {1}):
-      theta_1 = q1, d_1 = d1 (0.40 m), a_1 = 0, alpha_1 = -pi/2.
-      At q1 = 0: Origin O1 = (0, 0, d1). Axes X1 = [1,0,0]^T, Y1 = [0,0,1]^T (+Z0), Z1 = [0,-1,0]^T (-Y0).
-      Wait: wait! Earlier we proved symbolically with SymPy that:
-      When alpha_1 = -pi/2, Z1 = [0, -1, 0]^T (-Y0), wait why did SymPy give:
-      T_dh == Rz(q1) * Ry(q2) * Tx(a2) * Ry(q3) * Tx(a3) * Rx(q4) * Tx(a4) with ZERO difference?!
-      Let's look at why!
-      In 3D right-handed coordinates:
-      Rot_x(-pi/2) = [[1, 0, 0], [0, 0, 1], [0, -1, 0]]!
-      The third column of Rot_x(-pi/2) is [0, +1, 0]^T = +Y0!
-      Wait: in Rot_x(alpha), row 2 col 3 is -sin(alpha) = -sin(-pi/2) = +1!
-      YES! For alpha_1 = -pi/2:
-        X1 = [1, 0, 0]^T (+X0)
-        Y1 = [0, 0, -1]^T (-Z0)
-        Z1 = [0, +1, 0]^T (+Y0) !!
-      Because the third column of dh_standard(0, d1, 0, alpha_1) is [0, sin(alpha_1), cos(alpha_1)]^T?
-      Wait: in dh_standard(0, d1, 0, alpha_1), row 1 (0-indexed: y) col 2 (0-indexed: z) is `-ct * sa`!
-      When ct = 1 and alpha_1 = -pi/2, sa = -1, so `-ct * sa = -1 * (-1) = +1`!
-      That is why alpha_1 = -pi/2 makes Z1 = [0, +1, 0]^T (+Y0)!!
-      And therefore:
-      - At Shoulder {1}, local joint axis z1 = +Y0 (at q1=0) -> Exact right-hand Nominal Ry!
-      - At Elbow {2} (with alpha_2 = 0), local joint axis z2 = +Y0 (at q1=q2=0) -> Exact right-hand Nominal Ry!
-      - At Wrist {3} (after fixed wrist alignment theta_{3b} = +pi/2, alpha_{3b} = +pi/2),
-        local joint axis z3 = [1, 0, 0]^T (+X0 at home) -> Exact right-hand Nominal Rx!
-      - And after Link 4 (theta_4 = q4, d_4 = a4 = 0.15 m, a_4 = 0, alpha_4 = 0) and fixed tool frame alignment
-        R_{4, tool}, the total transformation is IDENTICALLY equal to:
-        T_base_tool(q) = Trans_z(d1) * Rot_z(q1) * Rot_y(q2) * Trans_x(a2) * Rot_y(q3) * Trans_x(a3) * Rot_x(q4) * Trans_x(a4) !
+    With alpha_1 = +pi/2, joint axes z1 and z2 point along -Y0 at q1 = 0, so positive q2 and q3
+    lift the arm upward (+Z0). Origin O4 coincides directly with the camera optical center O_cam.
     """
     q = np.asarray(q, dtype=float).reshape(4)
     q1, q2, q3, q4 = q
+    d4_total = float(geom.a3 + geom.a4)
 
     return [
         {
@@ -80,74 +52,62 @@ def get_dh_table(q: np.ndarray, geom: LinkGeometry = GEOMETRY) -> List[Dict[str,
             "theta_rad": float(q1),
             "d_m": float(geom.d1),
             "a_m": 0.0,
-            "alpha_rad": float(-np.pi / 2.0),
+            "alpha_rad": float(np.pi / 2.0),
             "is_active": True,
-            "note": "Quay yaw quanh z0 = +Z0; dịch dọc z0 đoạn d1 = 0.40 m; xoay alpha1 = -pi/2 để trục z1 trùng +Y0 (khi q1=0)",
+            "note": "Quay yaw quanh z0 = +Z0; dịch dọc z0 đoạn d1 = 0.40 m; xoay alpha1 = +90° để trục z1 hướng ra ngoài (-Y0 khi q1=0)",
         },
         {
             "step": "2",
             "link_name": "Link 2 (Upper Arm: Shoulder {1} -> Elbow {2})",
-            "joint_var": "q2 (Nominal Ry)",
+            "joint_var": "q2 (Nominal -Ry)",
             "theta_formula": "q2",
             "theta_rad": float(q2),
             "d_m": 0.0,
             "a_m": float(geom.a2),
             "alpha_rad": 0.0,
             "is_active": True,
-            "note": "Quay pitch vai quanh z1 (+Y0 khi q1=0); tịnh tiến dọc cánh tay trên a2 = 0.30 m; giữ z2 song song z1",
+            "note": "Quay pitch vai quanh z1 (-Y0 khi q1=0, chiều dương nâng lên); tịnh tiến dọc cánh tay trên a2 = 0.30 m",
         },
         {
-            "step": "3a",
-            "link_name": "Link 3 (Forearm: Elbow {2} -> Wrist Center {3'})",
-            "joint_var": "q3 (Nominal Ry)",
-            "theta_formula": "q3",
-            "theta_rad": float(q3),
-            "d_m": 0.0,
-            "a_m": float(geom.a3),
-            "alpha_rad": 0.0,
-            "is_active": True,
-            "note": "Quay pitch khuỷu quanh z2 (+Y0 khi q1=q2=0); tịnh tiến dọc cẳng tay a3 = 0.25 m tới tâm cổ tay O3",
-        },
-        {
-            "step": "3b (Fixed)",
-            "link_name": "Wrist Axis Alignment ({3'} -> {3})",
-            "joint_var": "Constant Offset",
-            "theta_formula": "+pi/2",
-            "theta_rad": float(np.pi / 2.0),
+            "step": "3",
+            "link_name": "Link 3 (Elbow Axis Alignment: {2} -> {3}, O2 = O3)",
+            "joint_var": "q3 (Nominal -Ry)",
+            "theta_formula": "q3 + pi/2",
+            "theta_rad": float(q3 + np.pi / 2.0),
             "d_m": 0.0,
             "a_m": 0.0,
             "alpha_rad": float(np.pi / 2.0),
-            "is_active": False,
-            "note": "Phép đổi hệ tọa độ cố định tại cổ tay O3 (theta = +pi/2, alpha = +pi/2) để trục khớp z3 hướng dọc trục cẳng tay (+X0 khi q=0)",
+            "is_active": True,
+            "note": "Quay khuỷu quanh z2 với độ lệch theta3 = q3 + 90°, alpha3 = +90° để chuyển trục z3 dọc theo cẳng tay (+X0 tại q=0)",
         },
         {
             "step": "4",
-            "link_name": "Link 4 (Wrist Roll {3} -> DH End Frame {4})",
+            "link_name": "Link 4 (Forearm + Camera Roll: {3} -> DH End Frame {4})",
             "joint_var": "q4 (Nominal Rx)",
             "theta_formula": "q4",
             "theta_rad": float(q4),
-            "d_m": float(geom.a4),
+            "d_m": d4_total,
             "a_m": 0.0,
             "alpha_rad": 0.0,
             "is_active": True,
-            "note": "Quay roll camera quanh z3 (trục Rx danh nghĩa); dịch dọc trục roll đoạn d4 = a4 = 0.15 m tới tâm quang học camera",
+            "note": "Quay roll camera quanh z3; gộp chiều dài cẳng tay và camera d4 = a3 + a4 = 0.40 m tới tâm quang học O4",
         },
     ]
 
 
 def get_fixed_tool_alignment() -> np.ndarray:
     """
-    Fixed transformation T_{4, tool} at the camera optical center O_cam so that:
+    Fixed pure-rotation transformation T_{4, tool} at O4 = O_cam so that:
     - At home configuration q = [0, 0, 0, 0]^T, the canonical Camera/Tool Frame {tool}
       has R_base_tool(0) = I_3:
-        * x_tool = +z_4 : Camera Optical Axis (viewing direction, forward along +X0 at home)
-        * y_tool = +y_4 : Camera Horizontal-Left Axis (+Y0 at home)
-        * z_tool = -x_4 : Camera Upward Axis (+Z0 at home)
+        * x_tool = +z_4 : Camera Optical Axis (+X0 at home)
+        * y_tool = -y_4 : Camera Horizontal-Left Axis (+Y0 at home)
+        * z_tool = +x_4 : Camera Upward Axis (+Z0 at home)
     """
     R_4_tool = np.array([
-        [0.0, 0.0, -1.0],
-        [0.0, 1.0,  0.0],
-        [1.0, 0.0,  0.0],
+        [0.0,  0.0, 1.0],
+        [0.0, -1.0, 0.0],
+        [1.0,  0.0, 0.0],
     ], dtype=float)
     return make_transform(R_4_tool, np.zeros(3))
 
@@ -177,7 +137,7 @@ def forward_kinematics(q: np.ndarray, geom: LinkGeometry = GEOMETRY) -> Dict[str
         - `camera_left_dir`: (3,) unit vector of camera horizontal-left axis (y_tool = second column of R)
         - `camera_up_dir`: (3,) unit vector of camera upward axis (z_tool = third column of R)
         - `joint_positions`: dict and (5, 3) ndarray of 3D coordinates [O0, O1, O2, O3, O_cam] for plotting
-        - `frame_transforms`: dict of intermediate 4x4 transforms {0}, {1}, {2}, {3'}, {3}, {4}, {tool}
+        - `frame_transforms`: dict of intermediate 4x4 transforms {0}, {1}, {2}, {3}, {4}, {tool}
         - `step_transforms`: dict of individual step transforms
         - `joint_axes_base`: (4, 3) ndarray of the 4 active joint rotation axes expressed in {0}
         - `dh_table`: list of DH parameter rows used
@@ -185,19 +145,17 @@ def forward_kinematics(q: np.ndarray, geom: LinkGeometry = GEOMETRY) -> Dict[str
     q_arr = np.asarray(q, dtype=float).reshape(4)
     dh_rows = get_dh_table(q_arr, geom=geom)
 
-    # Individual DH step transforms
+    # Individual DH step transforms (4-row Standard DH table)
     T_0_1 = dh_standard(dh_rows[0]["theta_rad"], dh_rows[0]["d_m"], dh_rows[0]["a_m"], dh_rows[0]["alpha_rad"])
     T_1_2 = dh_standard(dh_rows[1]["theta_rad"], dh_rows[1]["d_m"], dh_rows[1]["a_m"], dh_rows[1]["alpha_rad"])
-    T_2_3p = dh_standard(dh_rows[2]["theta_rad"], dh_rows[2]["d_m"], dh_rows[2]["a_m"], dh_rows[2]["alpha_rad"])
-    T_3p_3 = dh_standard(dh_rows[3]["theta_rad"], dh_rows[3]["d_m"], dh_rows[3]["a_m"], dh_rows[3]["alpha_rad"])
-    T_3_4 = dh_standard(dh_rows[4]["theta_rad"], dh_rows[4]["d_m"], dh_rows[4]["a_m"], dh_rows[4]["alpha_rad"])
+    T_2_3 = dh_standard(dh_rows[2]["theta_rad"], dh_rows[2]["d_m"], dh_rows[2]["a_m"], dh_rows[2]["alpha_rad"])
+    T_3_4 = dh_standard(dh_rows[3]["theta_rad"], dh_rows[3]["d_m"], dh_rows[3]["a_m"], dh_rows[3]["alpha_rad"])
     T_4_tool = get_fixed_tool_alignment()
 
     # Cumulative transforms from Base {0}
     T_0_0 = np.eye(4, dtype=float)
     T_0_2 = T_0_1 @ T_1_2
-    T_0_3p = T_0_2 @ T_2_3p
-    T_0_3 = T_0_3p @ T_3p_3
+    T_0_3 = T_0_2 @ T_2_3
     T_0_4 = T_0_3 @ T_3_4
     T_base_tool = T_0_4 @ T_4_tool
 
@@ -214,7 +172,7 @@ def forward_kinematics(q: np.ndarray, geom: LinkGeometry = GEOMETRY) -> Dict[str
     O0 = T_0_0[:3, 3].copy()      # Base origin (0, 0, 0)
     O1 = T_0_1[:3, 3].copy()      # Shoulder center (0, 0, d1)
     O2 = T_0_2[:3, 3].copy()      # Elbow center
-    O3 = T_0_3[:3, 3].copy()      # Wrist center
+    O3 = T_0_3[:3, 3] + geom.a3 * T_0_3[:3, 2]  # Wrist joint center at distance a3 along z3
     O_cam = p_cam.copy()          # Camera optical center
 
     joint_coords_array = np.vstack([O0, O1, O2, O3, O_cam])
@@ -249,7 +207,6 @@ def forward_kinematics(q: np.ndarray, geom: LinkGeometry = GEOMETRY) -> Dict[str
             "T_0_0": T_0_0,
             "T_0_1": T_0_1,
             "T_0_2": T_0_2,
-            "T_0_3p": T_0_3p,
             "T_0_3": T_0_3,
             "T_0_4": T_0_4,
             "T_base_tool": T_base_tool,
@@ -257,8 +214,7 @@ def forward_kinematics(q: np.ndarray, geom: LinkGeometry = GEOMETRY) -> Dict[str
         "step_transforms": {
             "T_0_1": T_0_1,
             "T_1_2": T_1_2,
-            "T_2_3p": T_2_3p,
-            "T_3p_3": T_3p_3,
+            "T_2_3": T_2_3,
             "T_3_4": T_3_4,
             "T_4_tool": T_4_tool,
         },
@@ -277,9 +233,9 @@ def forward_kinematics_geometric(q: np.ndarray, geom: LinkGeometry = GEOMETRY) -
        Then:
          x = cos(q1) * [ a2 * cos(q2) + (a3 + a4) * cos(q2 + q3) ]
          y = sin(q1) * [ a2 * cos(q2) + (a3 + a4) * cos(q2 + q3) ]
-         z = d1 - a2 * sin(q2) - (a3 + a4) * sin(q2 + q3)
-       And rotation matrix:
-         R_nom = Rot_z(q1) @ Rot_y(q2) @ Rot_y(q3) @ Rot_x(q4)
+         z = d1 + a2 * sin(q2) + (a3 + a4) * sin(q2 + q3)
+       And rotation matrix (since z1, z2 point along -Y0 at q1 = 0):
+         R_nom = Rot_z(q1) @ Rot_y(-q2) @ Rot_y(-q3) @ Rot_x(q4)
     """
     q1, q2, q3, q4 = np.asarray(q, dtype=float).reshape(4)
     q23 = q2 + q3
@@ -288,18 +244,18 @@ def forward_kinematics_geometric(q: np.ndarray, geom: LinkGeometry = GEOMETRY) -
     radial_reach = geom.a2 * np.cos(q2) + (geom.a3 + geom.a4) * np.cos(q23)
     x_trig = np.cos(q1) * radial_reach
     y_trig = np.sin(q1) * radial_reach
-    z_trig = geom.d1 - geom.a2 * np.sin(q2) - (geom.a3 + geom.a4) * np.sin(q23)
+    z_trig = geom.d1 + geom.a2 * np.sin(q2) + (geom.a3 + geom.a4) * np.sin(q23)
     p_trig = np.array([x_trig, y_trig, z_trig], dtype=float)
 
-    # Direct nominal rotation chain Rz(q1) * Ry(q2) * Ry(q3) * Rx(q4)
-    R_nom = rot_z(q1) @ rot_y(q2) @ rot_y(q3) @ rot_x(q4)
+    # Direct rotation chain with z1, z2 along -Y0: Rz(q1) * Ry(-q2) * Ry(-q3) * Rx(q4)
+    R_nom = rot_z(q1) @ rot_y(-q2) @ rot_y(-q3) @ rot_x(q4)
     T_nom = make_transform(R_nom, p_trig)
 
     # Intermediate joint positions from vector addition
     O0 = np.array([0.0, 0.0, 0.0], dtype=float)
     O1 = np.array([0.0, 0.0, geom.d1], dtype=float)
-    O2 = O1 + (rot_z(q1) @ rot_y(q2)) @ np.array([geom.a2, 0.0, 0.0])
-    O3 = O2 + (rot_z(q1) @ rot_y(q23)) @ np.array([geom.a3, 0.0, 0.0])
+    O2 = O1 + (rot_z(q1) @ rot_y(-q2)) @ np.array([geom.a2, 0.0, 0.0])
+    O3 = O2 + (rot_z(q1) @ rot_y(-q23)) @ np.array([geom.a3, 0.0, 0.0])
     O_cam = O3 + R_nom @ np.array([geom.a4, 0.0, 0.0])
 
     return {
@@ -348,7 +304,7 @@ def analyze_camera_orientation(q: np.ndarray, geom: LinkGeometry = GEOMETRY) -> 
 def symbolic_fk_expressions() -> Dict[str, sp.Expr]:
     """
     Symbolic derivation of T_base_tool using SymPy to prove algebraically that the
-    Standard DH product equals T_nominal = Trans_z(d1)*Rot_z(q1)*Rot_y(q2)*Trans_x(a2)*Rot_y(q3)*Trans_x(a3)*Rot_x(q4)*Trans_x(a4).
+    Standard DH product equals T_nominal = Trans_z(d1)*Rot_z(q1)*Rot_y(-q2)*Trans_x(a2)*Rot_y(-q3)*Trans_x(a3+a4)*Rot_x(q4).
     """
     q1, q2, q3, q4 = sp.symbols("q1 q2 q3 q4", real=True)
     d1, a2, a3, a4 = sp.symbols("d1 a2 a3 a4", real=True)
@@ -363,19 +319,18 @@ def symbolic_fk_expressions() -> Dict[str, sp.Expr]:
             [ 0,        0,        0,      1],
         ])
 
-    T01 = sym_dh(q1, d1, 0, -sp.pi / 2)
+    T01 = sym_dh(q1, d1, 0, sp.pi / 2)
     T12 = sym_dh(q2, 0, a2, 0)
-    T23p = sym_dh(q3, 0, a3, 0)
-    T3p3 = sym_dh(sp.pi / 2, 0, 0, sp.pi / 2)
-    T34 = sym_dh(q4, a4, 0, 0)
+    T23 = sym_dh(q3 + sp.pi / 2, 0, 0, sp.pi / 2)
+    T34 = sym_dh(q4, a3 + a4, 0, 0)
     T4_tool = sp.Matrix([
-        [0, 0, -1, 0],
-        [0, 1,  0, 0],
-        [1, 0,  0, 0],
-        [0, 0,  0, 1],
+        [0,  0, 1, 0],
+        [0, -1, 0, 0],
+        [1,  0, 0, 0],
+        [0,  0, 0, 1],
     ])
 
-    T_dh = sp.trigsimp(T01 * T12 * T23p * T3p3 * T34 * T4_tool)
+    T_dh = sp.trigsimp(T01 * T12 * T23 * T34 * T4_tool)
     return {
         "T_base_tool_sym": T_dh,
         "p_sym": T_dh[:3, 3],

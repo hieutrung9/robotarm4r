@@ -4,16 +4,16 @@
     "num_manual": 5,
     "num_random": 20,
     "all_passed": true,
-    "max_pos_err_vs_geo_m": 2.2477179849733374e-16,
-    "mean_pos_err_vs_geo_m": 8.47143876282093e-17,
-    "max_rot_geodesic_err_rad": 1.5015314111641628e-16,
-    "max_rot_frob_err_vs_geo": 2.510499102371325e-16,
-    "max_ortho_err": 5.516321023499768e-16,
+    "max_pos_err_vs_geo_m": 1.2412670766236366e-16,
+    "mean_pos_err_vs_geo_m": 5.621180194717825e-17,
+    "max_rot_geodesic_err_rad": 1.8036430844252408e-16,
+    "max_rot_frob_err_vs_geo": 2.9893669801409083e-16,
+    "max_ortho_err": 6.759524996126352e-16,
     "max_det_err": 4.440892098500626e-16
   },
   "symbolic_position_formulas": [
-    "(a2*cos(q2) + a3*cos(q2 + q3) + a4*cos(q2 + q3))*cos(q1)",
-    "(a2*cos(q2) + a3*cos(q2 + q3) + a4*cos(q2 + q3))*sin(q1)",
-    "-a2*sin(q2) - a3*sin(q2 + q3) - a4*sin(q2 + q3) + d1"
+    "a2*cos(q1)*cos(q2) + (a3 + a4)*cos(q1)*cos(q2 + q3)",
+    "a2*sin(q1)*cos(q2) + (a3 + a4)*sin(q1)*cos(q2 + q3)",
+    "a2*sin(q2) + d1 + (a3 + a4)*sin(q2 + q3)"
   ]
 }

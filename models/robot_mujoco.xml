@@ -86,10 +86,10 @@
         <geom name="shoulder_hub" type="cylinder" size="0.065 0.035" pos="0 0 0.37"
               euler="1.5708 0 0" material="joint_dark" mass="0.3"/>
 
-        <!-- ── Joint 2: Shoulder Pitch (Ry about +Y at home) ── -->
+        <!-- ── Joint 2: Shoulder Pitch (DH z-axis along -Y at home) ── -->
         <!-- Origin at z = d1 = 0.40 m from base -->
         <body name="link_2_upper_arm" pos="0 0 0.40">
-          <joint name="joint_2_shoulder_pitch" type="hinge" axis="0 1 0"
+          <joint name="joint_2_shoulder_pitch" type="hinge" axis="0 -1 0"
                  range="-2.0944 2.0944" damping="3.0" armature="0.08"/>
           <!-- Shoulder joint visual (sphere-like) -->
           <geom name="shoulder_joint_visual" type="cylinder" size="0.073 0.06"
@@ -100,10 +100,10 @@
           <geom name="upper_arm" type="capsule" fromto="0 0 0  0.30 0 0" size="0.035"
                 material="royal_blue" mass="1.8"/>
 
-          <!-- ── Joint 3: Elbow Pitch (Ry about +Y at home) ── -->
+          <!-- ── Joint 3: Elbow Pitch (DH z-axis along -Y at home) ── -->
           <!-- Origin at x = a2 = 0.30 m from shoulder -->
           <body name="link_3_forearm" pos="0.30 0 0">
-            <joint name="joint_3_elbow_pitch" type="hinge" axis="0 1 0"
+            <joint name="joint_3_elbow_pitch" type="hinge" axis="0 -1 0"
                    range="-2.61799 2.61799" damping="2.0" armature="0.05"/>
             <!-- Elbow joint visual -->
             <geom name="elbow_joint_visual" type="cylinder" size="0.060 0.0525"
@@ -197,21 +197,21 @@
     <key name="yaw_90" qpos="1.5708 0 0 0"
          ctrl="0 0 0 0  1.5708 0 0 0"/>
 
-    <!-- M3: Vertical up (shoulder pitch = -90 deg) -->
-    <key name="vertical_up" qpos="0 -1.5708 0 0"
-         ctrl="0 0 0 0  0 -1.5708 0 0"/>
+    <!-- M3: Vertical up (shoulder pitch = +90 deg) -->
+    <key name="vertical_up" qpos="0 1.5708 0 0"
+         ctrl="0 0 0 0  0 1.5708 0 0"/>
 
-    <!-- M4: L-shape (elbow up, q3 = -90 deg) -->
-    <key name="l_shape" qpos="0 0 -1.5708 0"
-         ctrl="0 0 0 0  0 0 -1.5708 0"/>
+    <!-- M4: L-shape (elbow up, q3 = +90 deg) -->
+    <key name="l_shape" qpos="0 0 1.5708 0"
+         ctrl="0 0 0 0  0 0 1.5708 0"/>
 
     <!-- V1: Top-down camera view -->
-    <key name="view_top_down" qpos="0 -1.4495 2.0560 0"
-         ctrl="0 0 0 0  0 -1.4495 2.0560 0"/>
+    <key name="view_top_down" qpos="0 1.4495 -2.0560 0"
+         ctrl="0 0 0 0  0 1.4495 -2.0560 0"/>
 
     <!-- V4: Low-angle upward view -->
-    <key name="view_low_angle" qpos="0 1.5813 -2.0009 0"
-         ctrl="0 0 0 0  0 1.5813 -2.0009 0"/>
+    <key name="view_low_angle" qpos="0 -1.5813 2.0009 0"
+         ctrl="0 0 0 0  0 -1.5813 2.0009 0"/>
   </keyframe>
 
 </mujoco>

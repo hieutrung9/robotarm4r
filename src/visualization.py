@@ -210,8 +210,8 @@ def plot_wp1_robot_model_and_frames(output_path: Path) -> Path:
     ft = fk_home["frame_transforms"]
     _draw_coordinate_frame(ax1, ft["T_0_0"], "0", axis_length=0.075, text_offset=np.array([-0.08, -0.06, 0.02]))
     _draw_coordinate_frame(ax1, ft["T_0_1"], "1", axis_length=0.075, text_offset=np.array([-0.07, -0.04, 0.055]))
-    _draw_coordinate_frame(ax1, ft["T_0_2"], "2", axis_length=0.075, text_offset=np.array([-0.02, -0.04, 0.055]))
-    _draw_coordinate_frame(ax1, ft["T_0_3"], "3", axis_length=0.075, text_offset=np.array([-0.02, -0.04, 0.055]))
+    _draw_coordinate_frame(ax1, ft["T_0_2"], "2", axis_length=0.075, text_offset=np.array([-0.05, -0.06, 0.055]))
+    _draw_coordinate_frame(ax1, ft["T_0_3"], "3", axis_length=0.075, text_offset=np.array([0.04, 0.05, -0.065]))
     _draw_coordinate_frame(ax1, ft["T_base_tool"], "tool", axis_length=0.08, text_offset=np.array([0.01, 0.05, 0.065]))
 
     p_home = fk_home["p"]
@@ -246,8 +246,8 @@ def plot_wp1_robot_model_and_frames(output_path: Path) -> Path:
     ft2 = fk_v2["frame_transforms"]
     _draw_coordinate_frame(ax2, ft2["T_0_0"], "0: Đế", axis_length=0.07, text_offset=np.array([-0.09, -0.09, 0.02]), show_axis_letters=False)
     _draw_coordinate_frame(ax2, ft2["T_0_1"], "1: Vai (Rz,Ry)", axis_length=0.065, text_offset=np.array([-0.14, -0.10, 0.01]), show_axis_letters=False)
-    _draw_coordinate_frame(ax2, ft2["T_0_2"], "2: Khuỷu (Ry)", axis_length=0.065, text_offset=np.array([-0.04, 0.04, 0.045]), show_axis_letters=False)
-    _draw_coordinate_frame(ax2, ft2["T_0_3"], "3: Cổ tay (Rx)", axis_length=0.065, text_offset=np.array([0.02, -0.11, 0.035]), show_axis_letters=False)
+    _draw_coordinate_frame(ax2, ft2["T_0_2"], "2: Khuỷu (Ry)", axis_length=0.065, text_offset=np.array([-0.02, 0.05, 0.055]), show_axis_letters=False)
+    _draw_coordinate_frame(ax2, ft2["T_0_3"], "3: Cổ tay (Rx)", axis_length=0.065, text_offset=np.array([-0.09, -0.08, -0.045]), show_axis_letters=False)
     _draw_coordinate_frame(ax2, ft2["T_base_tool"], "cam", axis_length=0.075, text_offset=np.array([0.02, 0.06, 0.045]), show_axis_letters=True)
 
     p_c = fk_v2["p"]
@@ -261,7 +261,7 @@ def plot_wp1_robot_model_and_frames(output_path: Path) -> Path:
     )
 
     ax2.set_title(
-        "(b) Tư thế quan sát vật thể 3D (Góc nhìn V2: q = [0.12, -1.34, 1.97, 0.25] rad)",
+        "(b) Tư thế quan sát vật thể 3D (Góc nhìn V2: q = [0.12, 1.34, -1.97, 0.25] rad)",
         fontsize=10.2, fontweight="bold", pad=10
     )
     ax2.set_xlim(-0.12, 0.70)
@@ -298,7 +298,7 @@ def plot_wp1_six_viewpoints(output_path: Path) -> Path:
         "V3: Nhìn chéo sườn phải (Right Oblique)",
         "V4: Nhìn góc thấp hướng lên (Low-Angle)",
         "V5: Nhìn góc rộng trái + Roll 45°",
-        "V6: Cánh tay gần duỗi thẳng (q3 = 3.4°)",
+        "V6: Cánh tay gần duỗi thẳng (q3 = -3.4°)",
     ]
 
     ax1 = fig.add_subplot(121, projection="3d")
@@ -619,11 +619,11 @@ def plot_wp2_ik_convergence_histories(convergence_histories: dict, output_path: 
 
     # Left subplot: DLS 4D Position+Roll convergence on Normal vs Near-Singular vs Unreachable
     style_map = [
-        ("T01_V1",                  "V1: Nhìn từ trên cao (Bình thường, q3=117.8°)",     "#1D4ED8", "o-",  2.0),
-        ("T02_V2",                  "V2: Nhìn chéo trái (Bình thường, q3=113.1°)",       "#0D9488", "s--", 1.8),
-        ("T04_V4",                  "V4: Nhìn góc thấp (Elbow-Up, q3=-114.6°)",          "#16A34A", "^-.", 1.8),
-        ("T06_V6",                  "V6: Gần duỗi thẳng (Gần kỳ dị, q3=3.44°)",          "#D97706", "d-",  2.0),
-        ("T21_NearSing_Ext_1deg",   "T21: Rất gần duỗi thẳng (Gần kỳ dị, q3=1.0°)",      "#9333EA", "v-",  2.0),
+        ("T01_V1",                  "V1: Nhìn từ trên cao (Bình thường, q3=-117.8°)",    "#1D4ED8", "o-",  2.0),
+        ("T02_V2",                  "V2: Nhìn chéo trái (Bình thường, q3=-113.1°)",      "#0D9488", "s--", 1.8),
+        ("T04_V4",                  "V4: Nhìn góc thấp (Elbow-Down, q3=+114.6°)",        "#16A34A", "^-.", 1.8),
+        ("T06_V6",                  "V6: Gần duỗi thẳng (Gần kỳ dị, q3=-3.44°)",         "#D97706", "d-",  2.0),
+        ("T21_NearSing_Ext_1deg",   "T21: Rất gần duỗi thẳng (Gần kỳ dị, q3=-1.0°)",     "#9333EA", "v-",  2.0),
         ("U01_Unreachable_Exterior","U01: Ngoài tầm với (D=0.85m > 0.70m -> Tự dừng)",   "#DC2626", "x:",  2.2),
     ]
     for tid, label, col, ls, lw in style_map:
@@ -643,8 +643,8 @@ def plot_wp2_ik_convergence_histories(convergence_histories: dict, output_path: 
     # Right subplot: Direct comparison on Near-Singular Target V6 (q3=3.44°) and T21 (q3=1.0°)
     # between: (1) DLS Weighted Pos+View+Roll, (2) DLS 4D Pos+Roll, and (3) Standard Pseudoinverse (PINV)
     for tid, title_tag, col_w, col_4d, col_p in [
-        ("T06_V6", "V6 (q3=3.44°)", "#16A34A", "#1D4ED8", "#DC2626"),
-        ("T21_NearSing_Ext_1deg", "T21 (q3=1.0°)", "#0D9488", "#7C3AED", "#D97706"),
+        ("T06_V6", "V6 (q3=-3.44°)", "#16A34A", "#1D4ED8", "#DC2626"),
+        ("T21_NearSing_Ext_1deg", "T21 (q3=-1.0°)", "#0D9488", "#7C3AED", "#D97706"),
     ]:
         if tid in convergence_histories:
             hw = convergence_histories[tid]["dls_weighted"]

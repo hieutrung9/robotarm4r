@@ -325,15 +325,15 @@ def run_wp2_jacobian_and_ik_validation_suite() -> Dict[str, object]:
     # 2. Task 2.5 (T3): Singularity & Manipulability Benchmark Table
     # -----------------------------------------------------------------------
     singularity_cases = [
-        ("S01_Normal_V1_TopDown",     "Hoạt động bình thường (Góc nhìn V1, q3=+117.8°)",     PLANNED_VIEWPOINTS[0].q_ref),
-        ("S02_Normal_V2_ObliqueL",    "Hoạt động bình thường (Góc nhìn V2, q3=+113.1°)",     PLANNED_VIEWPOINTS[1].q_ref),
-        ("S03_Normal_V4_ElbowUp",     "Hoạt động bình thường (Góc nhìn V4, q3=-114.6°)",     PLANNED_VIEWPOINTS[3].q_ref),
-        ("S04_Normal_M4_LShape90",    "Cấu hình vuông góc chữ L tối ưu (q3=-90.0°)",        MANUAL_TEST_CONFIGS[3]["q"]),
-        ("S05_NearExt_4.0deg",        "Gần duỗi thẳng nhẹ (q3 = +4.0°)",                    (0.18, -0.15, np.radians(4.0), 0.20)),
-        ("S06_NearExt_V6_3.44deg",    "Góc nhìn V6: Cánh tay gần duỗi thẳng (q3 = +3.44°)", PLANNED_VIEWPOINTS[5].q_ref),
-        ("S07_NearExt_1.0deg",        "Rất gần điểm kỳ dị duỗi thẳng (q3 = +1.0°)",         (0.10, -0.08, np.radians(1.0), 0.15)),
-        ("S08_NearExt_0.4deg",        "Sát điểm kỳ dị duỗi thẳng (q3 = +0.4°)",             (0.05,  0.04, np.radians(0.4), 0.00)),
-        ("S09_NearOverhead_AxisZ0",   "Gần kỳ dị trục vai Z0 (r_horiz = 0.036 m)",          (0.30, -1.52, 0.0000, 0.25)),
+        ("S01_Normal_V1_TopDown",     "Hoạt động bình thường (Góc nhìn V1, q3=-117.8°)",     PLANNED_VIEWPOINTS[0].q_ref),
+        ("S02_Normal_V2_ObliqueL",    "Hoạt động bình thường (Góc nhìn V2, q3=-113.1°)",     PLANNED_VIEWPOINTS[1].q_ref),
+        ("S03_Normal_V4_ElbowUp",     "Hoạt động bình thường (Góc nhìn V4, q3=+114.6°)",     PLANNED_VIEWPOINTS[3].q_ref),
+        ("S04_Normal_M4_LShape90",    "Cấu hình vuông góc chữ L tối ưu (q3=+90.0°)",        MANUAL_TEST_CONFIGS[3]["q"]),
+        ("S05_NearExt_4.0deg",        "Gần duỗi thẳng nhẹ (q3 = -4.0°)",                    (0.18,  0.15, -np.radians(4.0), 0.20)),
+        ("S06_NearExt_V6_3.44deg",    "Góc nhìn V6: Cánh tay gần duỗi thẳng (q3 = -3.44°)", PLANNED_VIEWPOINTS[5].q_ref),
+        ("S07_NearExt_1.0deg",        "Rất gần điểm kỳ dị duỗi thẳng (q3 = -1.0°)",         (0.10,  0.08, -np.radians(1.0), 0.15)),
+        ("S08_NearExt_0.4deg",        "Sát điểm kỳ dị duỗi thẳng (q3 = -0.4°)",             (0.05, -0.04, -np.radians(0.4), 0.00)),
+        ("S09_NearOverhead_AxisZ0",   "Gần kỳ dị trục vai Z0 (r_horiz = 0.036 m)",          (0.30,  1.52,  0.0000, 0.25)),
         ("S10_ExactSing_Elbow0_M1",   "Kỳ dị duỗi thẳng hoàn toàn (q3 = 0.0°, M1 Home)",    MANUAL_TEST_CONFIGS[0]["q"]),
         ("S11_ExactSing_Fold180",     "Kỳ dị gập sát khuỷu lý thuyết (q3 = 180.0°)",        (0.00,  0.00, np.pi, 0.00)),
         ("S12_ExactDoubleSing_M3",    "Kỳ dị kép: Duỗi thẳng + Trục Z0 (q3=0°, r=0, M3)",   MANUAL_TEST_CONFIGS[2]["q"]),
@@ -464,9 +464,9 @@ def run_wp2_jacobian_and_ik_validation_suite() -> Dict[str, object]:
     guess_Configs = [
         ("G1_Near_True_Branch",    "Dự đoán gần nghiệm đúng (+0.20 rad)"),
         ("G2_Moderate_Offset",     "Dự đoán lệch trung bình (+0.55 rad)"),
-        ("G3_Home_Near_Singular",  "Khởi tạo gần duỗi thẳng q0 = [0, -0.1, +0.05, 0]"),
+        ("G3_Home_Near_Singular",  "Khởi tạo gần duỗi thẳng q0 = [0, +0.1, -0.05, 0]"),
         ("G4_Opposite_Elbow_Sign", "Khởi tạo ngược nhánh khuỷu tay (q3_0 trái dấu)"),
-        ("G5_Large_Far_Guess",     "Khởi tạo xa biên [-1.2, +0.9, +1.8, -1.0] rad"),
+        ("G5_Large_Far_Guess",     "Khởi tạo xa biên [-1.2, -0.9, -1.8, -1.0] rad"),
     ]
 
     sens_rows = []
@@ -475,9 +475,9 @@ def run_wp2_jacobian_and_ik_validation_suite() -> Dict[str, object]:
         guesses = [
             np.clip(q_ref + np.array([0.20, -0.18, 0.20 if q_ref[2] >= 0 else -0.20, -0.20]), JOINT_LIMITS_LOWER, JOINT_LIMITS_UPPER),
             np.clip(q_ref + np.array([0.55, -0.45, 0.50 if q_ref[2] >= 0 else -0.50, 0.60]), JOINT_LIMITS_LOWER, JOINT_LIMITS_UPPER),
-            np.array([0.0, -0.10, 0.05, 0.0], dtype=float),
+            np.array([0.0, 0.10, -0.05, 0.0], dtype=float),
             np.array([q_ref[0], -q_ref[1] * 0.5, -np.sign(q_ref[2] if abs(q_ref[2]) > 1e-3 else 1.0) * 1.1, 0.0], dtype=float),
-            np.array([-1.20, 0.90, 1.80, -1.00], dtype=float),
+            np.array([-1.20, -0.90, -1.80, -1.00], dtype=float),
         ]
         for (gid, gdesc), q0_val in zip(guess_Configs, guesses):
             res_w = solve_ik_numerical(
